@@ -237,7 +237,7 @@ const CATEGORY_IMAGE_QUERIES: Record<string, string> = {
 
 const PLANTS_DATA = RAW_PLANTS_DATA.map((plant) => ({
   ...plant,
-  image: plant.image
+  image: undefined
 }));
 
 function PlantCardImage({ src, alt }: { src?: string; alt: string }) {
@@ -774,7 +774,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                         </div>
                         <div className="pl-3">
                           <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Wholesale Tier</span>
-                          <span className="mt-1 inline-flex text-xs font-bold text-[#1F2D24] bg-[#A2AC73]/45 px-2 py-1 rounded border border-[#80866E]">
+                          <span className="mt-1 inline-flex w-fit rounded-md bg-[#DCE5D5] px-2 py-1 text-xs font-bold text-[#1F2D24]">
                             10+ units
                           </span>
                         </div>
