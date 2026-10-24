@@ -198,7 +198,7 @@ export default function AgroBloomersApp() {
 
   const openBulkInquiryWhatsApp = () => {
     if (inquiryList.length === 0) return;
-    const itemsList = inquiryList.map((p, idx) => `${idx + 1}. ${p.name} (₹${p.price} base)`).join('\n');
+    const itemsList = inquiryList.map((p, idx) => `${idx + 1}. ${p.name} — Quantity: ${p.quantity || 1} (₹${p.price} base)`).join('\n');
     const text = encodeURIComponent(
       `Hello Agro Bloomers Co.,\n\nI am planning a plantation/bulk order and require wholesale rates for the following selected varieties:\n\n${itemsList}\n\nPlease share availability, bulk slab rates, and transit timeline.`
     );
@@ -209,9 +209,16 @@ export default function AgroBloomersApp() {
     if (inquiryList.some(item => item.id === plant.id)) {
       setInquiryList(inquiryList.filter(item => item.id !== plant.id));
     } else {
-      setInquiryList([...inquiryList, plant]);
+      setInquiryList([...inquiryList, { ...plant, quantity: 1 }]);
       setIsDrawerOpen(true);
     }
+  };
+
+  const updateInquiryQuantity = (plantId, quantity) => {
+    const nextQuantity = Math.max(1, Number.parseInt(quantity, 10) || 1);
+    setInquiryList((items) => items.map((item) => (
+      item.id === plantId ? { ...item, quantity: nextQuantity } : item
+    )));
   };
 
   const clearAllFilters = () => {
@@ -853,11 +860,24 @@ src="/images/commercial-nursery-greenhouse.png"
                       <div className="text-xs font-bold text-[#2C4A34] mt-1">
                         Base: ₹{item.price} / unit
                       </div>
+                      <label className="flex items-center gap-2 mt-2 text-[11px] font-semibold text-[#526355]">
+                        Quantity
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          value={item.quantity || 1}
+                          onChange={(event) => updateInquiryQuantity(item.id, event.target.value)}
+                          className="w-20 rounded-md border border-[#CFC8B8] bg-[#FAF9F5] px-2 py-1 text-sm text-[#1C3122] outline-none focus:border-[#2C4A34] focus:ring-2 focus:ring-[#2C4A34]/20"
+                          aria-label={`Quantity for ${item.name}`}
+                        />
+                      </label>
                     </div>
                     <button
                       onClick={() => toggleAddToInquiry(item)}
-                      className="text-gray-400 hover:text-red-600 p-1.5 transition"
-                      title="Remove item"
+                      className="text-gray-400 hover:text-red-600 p-1.5 transition self-start"
+                      title={`Remove ${item.name}`}
+                      aria-label={`Remove ${item.name}`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -877,7 +897,7 @@ src="/images/commercial-nursery-greenhouse.png"
                   className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-[#25D366]/20"
                 >
                   <MessageCircle className="w-5 h-5 fill-current" />
-                  <span>Request Bulk Quote on WhatsApp</span>
+                  <span>Send Indent via WhatsApp</span>
                 </button>
               </div>
             )}
