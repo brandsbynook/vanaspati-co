@@ -1,0 +1,889 @@
+'use client';
+
+import React, { useState, useMemo } from 'react';
+import { 
+  MessageCircle, 
+  Search, 
+  Filter, 
+  Truck, 
+  ShieldCheck, 
+  Sprout, 
+  BookOpen, 
+  UploadCloud, 
+  CheckCircle2, 
+  ChevronRight, 
+  ArrowUpRight, 
+  Trash2, 
+  Layers, 
+  Sparkles,
+  PhoneCall,
+  FileSpreadsheet,
+  X
+} from 'lucide-react';
+
+// --- DATA SOURCE: COMBINING JSON & PDF CATALOG ENTRIES ---
+const RAW_PLANTS_DATA = [
+  // Curated Featured from JSON with Rich Botanical Data
+  {
+    id: "miyazaki_mango",
+    name: "Miyazaki Mango",
+    botanical: "Mangifera indica 'Miyazaki'",
+    category: "Mango",
+    price: 999,
+    climate: "Tropical",
+    purpose: "Terrace/Balcony",
+    landSize: "Small (<1 acre)",
+    plantType: "Grafted (2-3ft)",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "katimon_mango",
+    name: "Katimon All-Time Mango",
+    botanical: "Mangifera indica 'Katimon'",
+    category: "Mango",
+    price: 420,
+    climate: "Tropical",
+    purpose: "Commercial Orchard",
+    landSize: "Commercial (>5 acres)",
+    plantType: "Grafted (2-3ft)",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "black_sapote",
+    name: "Black Sapote (Chocolate Pudding Fruit)",
+    botanical: "Diospyros nigra",
+    category: "Tropical Exotics",
+    price: 2000,
+    climate: "Subtropical",
+    purpose: "Landscape",
+    landSize: "Medium (1-5 acres)",
+    plantType: "Grafted (3ft+)",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "miracle_fruit",
+    name: "Miracle Fruit Plant",
+    botanical: "Synsepalum dulcificum",
+    category: "Rare & Unique",
+    price: 899,
+    climate: "Tropical",
+    purpose: "Terrace/Balcony",
+    landSize: "Small (<1 acre)",
+    plantType: "Air Layered (1-2ft)",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "taiwan_pink_guava",
+    name: "Taiwan Pink Guava",
+    botanical: "Psidium guajava 'Taiwan Pink'",
+    category: "Guava",
+    price: 290,
+    climate: "Tropical",
+    purpose: "Commercial Orchard",
+    landSize: "Commercial (>5 acres)",
+    plantType: "Grafted (2-3ft)",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1536511132770-e5058c7e8c46?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "kagzi_lemon",
+    name: "Kagzi Lemon",
+    botanical: "Citrus aurantifolia",
+    category: "Citrus & Lime",
+    price: 230,
+    climate: "Tropical",
+    purpose: "Commercial Orchard",
+    landSize: "Medium (1-5 acres)",
+    plantType: "Air Layered (2ft)",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1590502593747-42a996133562?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "hariman_99_apple",
+    name: "Hariman 99 Low-Chill Apple",
+    botanical: "Malus domestica 'HRMN-99'",
+    category: "Apple",
+    price: 330,
+    climate: "Low-Chill",
+    purpose: "Commercial Orchard",
+    landSize: "Commercial (>5 acres)",
+    plantType: "Grafted (2-3ft)",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    id: "thailand_pink_coconut",
+    name: "Thailand Dwarf Pink Coconut",
+    botanical: "Cocos nucifera 'Pink Dwarf'",
+    category: "Coconut",
+    price: 4500,
+    climate: "Tropical",
+    purpose: "Landscape",
+    landSize: "Medium (1-5 acres)",
+    plantType: "Mother Seedling (3ft+)",
+    featured: true,
+    image: "https://images.unsplash.com/photo-1543362906-acfc16c67564?auto=format&fit=crop&w=600&q=80"
+  },
+
+  // Transcribed High-Value Commercial Lines from Agro Bloomers PDF Catalogue
+  { id: "alphonso_mango", name: "Alphonso / Ratnagiri Mango", botanical: "Mangifera indica 'Alphonso'", category: "Mango", price: 470, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "kesar_mango", name: "Gir Kesar Mango", botanical: "Mangifera indica 'Kesar'", category: "Mango", price: 440, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "sweet_mallika", name: "Sweet Mallika Mango", botanical: "Mangifera indica 'Mallika'", category: "Mango", price: 340, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Medium (1-5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "bari_4_mango", name: "Bari-4 Mango", botanical: "Mangifera indica 'Bari-4'", category: "Mango", price: 520, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "vietnamese_mausambi", name: "Vietnamese Mausambi", botanical: "Citrus limetta 'Vietnam'", category: "Citrus & Lime", price: 550, climate: "Subtropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "seedless_mosambi", name: "Seedless Mosambi", botanical: "Citrus sinensis 'Seedless'", category: "Citrus & Lime", price: 1170, climate: "Subtropical", purpose: "Commercial Orchard", landSize: "Medium (1-5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "dekopon_orange", name: "Dekopon Orange (Shiranui)", botanical: "Citrus reticulata 'Shiranui'", category: "Citrus & Lime", price: 450, climate: "Subtropical", purpose: "Landscape", landSize: "Small (<1 acre)", plantType: "Grafted (2-3ft)" },
+  { id: "finger_lime", name: "Australian Finger Lime (Citrus Caviar)", botanical: "Citrus australasica", category: "Citrus & Lime", price: 650, climate: "Subtropical", purpose: "Terrace/Balcony", landSize: "Small (<1 acre)", plantType: "Grafted (1-2ft)" },
+  { id: "vnr_guava", name: "VNR Bihi Giant Guava", botanical: "Psidium guajava 'VNR'", category: "Guava", price: 230, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "red_diamond_guava", name: "Red Diamond Seedless Guava", botanical: "Psidium guajava 'Red Diamond'", category: "Guava", price: 330, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Medium (1-5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "strawberry_guava", name: "Strawberry Guava", botanical: "Psidium cattleyanum", category: "Guava", price: 1200, climate: "Subtropical", purpose: "Terrace/Balcony", landSize: "Small (<1 acre)", plantType: "Seedling (2ft)" },
+  { id: "blue_java_banana", name: "Blue Java Banana (Ice Cream)", botanical: "Musa acuminata 'Blue Java'", category: "Banana", price: 1250, climate: "Tropical", purpose: "Landscape", landSize: "Medium (1-5 acres)", plantType: "Tissue Culture" },
+  { id: "g9_banana", name: "Grand Nain (G9) Banana", botanical: "Musa acuminata 'Grand Nain'", category: "Banana", price: 350, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Tissue Culture" },
+  { id: "super_bhagwa_pome", name: "Super Bhagwa Pomegranate", botanical: "Punica granatum 'Bhagwa'", category: "Tropical Exotics", price: 240, climate: "Subtropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Air Layered (2ft)" },
+  { id: "vietnamese_jackfruit", name: "Vietnamese Super Early Jackfruit", botanical: "Artocarpus heterophyllus", category: "Tropical Exotics", price: 350, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "all_time_jackfruit", name: "All Time Dwarf Jackfruit", botanical: "Artocarpus heterophyllus 'All Time'", category: "Tropical Exotics", price: 340, climate: "Tropical", purpose: "Terrace/Balcony", landSize: "Small (<1 acre)", plantType: "Grafted (2ft)" },
+  { id: "red_hybrid_jaboticaba", name: "Red Hybrid Jaboticaba", botanical: "Plinia cauliflora", category: "Rare & Unique", price: 3000, climate: "Subtropical", purpose: "Landscape", landSize: "Small (<1 acre)", plantType: "Grafted (2-3ft)" },
+  { id: "exotic_seedless_longan", name: "Exotic Seedless Longan", botanical: "Dimocarpus longan", category: "Rare & Unique", price: 3500, climate: "Subtropical", purpose: "Landscape", landSize: "Medium (1-5 acres)", plantType: "Grafted (3ft+)" },
+  { id: "grafted_hass_avocado", name: "Grafted Hass Avocado", botanical: "Persea americana 'Hass'", category: "Tropical Exotics", price: 999, climate: "Low-Chill", purpose: "Commercial Orchard", landSize: "Medium (1-5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "durian_fruit", name: "Durian Monthong Grafted", botanical: "Durio zibethinus", category: "Tropical Exotics", price: 3500, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (3ft+)" },
+  { id: "red_chandan", name: "Red Sandalwood (Rakta Chandan)", botanical: "Pterocarpus santalinus", category: "Rare & Unique", price: 320, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Seedling (2ft)" },
+  { id: "thai_grafted_sweet_tamarind", name: "Thai Grafted Sweet Tamarind", botanical: "Tamarindus indica", category: "Tropical Exotics", price: 340, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
+  { id: "ceylon_orange_coconut", name: "Coconut Ceylon Orange King Dwarf", botanical: "Cocos nucifera 'King'", category: "Coconut", price: 1180, climate: "Tropical", purpose: "Landscape", landSize: "Medium (1-5 acres)", plantType: "Mother Seedling (3ft+)" },
+  { id: "clove_plant", name: "Zanzibar Clove Plant", botanical: "Syzygium aromaticum", category: "Spices", price: 250, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Medium (1-5 acres)", plantType: "Air Layered (1-2ft)" },
+  { id: "black_pepper", name: "Panniyur Black Pepper Vine", botanical: "Piper nigrum", category: "Spices", price: 250, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Rooted Cutting" }
+];
+
+export default function AgroBloomersApp() {
+  // --- INQUIRY DRAWER STATE ---
+  const [inquiryList, setInquiryList] = useState([]);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  // --- FILTERS STATE ---
+  const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [climateFilter, setClimateFilter] = useState("All");
+  const [purposeFilter, setPurposeFilter] = useState("All");
+  const [landSizeFilter, setLandSizeFilter] = useState("All");
+  const [plantTypeFilter, setPlantTypeFilter] = useState("All");
+
+  // --- FILE UPLOAD STATE ---
+  const [uploadedFile, setUploadedFile] = useState(null);
+
+  // --- DYNAMIC FILTERED PLANTS ---
+  const filteredPlants = useMemo(() => {
+    return RAW_PLANTS_DATA.filter(plant => {
+      const matchesSearch = plant.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                            plant.botanical.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesCategory = categoryFilter === "All" || plant.category === categoryFilter;
+      const matchesClimate = climateFilter === "All" || plant.climate === climateFilter;
+      const matchesPurpose = purposeFilter === "All" || plant.purpose === purposeFilter;
+      const matchesLandSize = landSizeFilter === "All" || plant.landSize === landSizeFilter;
+      const matchesPlantType = plantTypeFilter === "All" || plant.plantType.includes(plantTypeFilter);
+
+      return matchesSearch && matchesCategory && matchesClimate && matchesPurpose && matchesLandSize && matchesPlantType;
+    });
+  }, [searchQuery, categoryFilter, climateFilter, purposeFilter, landSizeFilter, plantTypeFilter]);
+
+  // --- WHATSAPP GENERATOR ---
+  const openSingleWhatsApp = (plantName, basePrice) => {
+    const text = encodeURIComponent(
+      `Hello Agro Bloomers Co., I am inquiring about wholesale rates for: *${plantName}* (Base: ₹${basePrice}/unit). Please share your commercial tier discounts and lorry dispatch schedule.`
+    );
+    window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
+  };
+
+  const openBulkInquiryWhatsApp = () => {
+    if (inquiryList.length === 0) return;
+    const itemsList = inquiryList.map((p, idx) => `${idx + 1}. ${p.name} (₹${p.price} base)`).join('\n');
+    const text = encodeURIComponent(
+      `Hello Agro Bloomers Co.,\n\nI am planning a plantation/bulk order and require wholesale rates for the following selected varieties:\n\n${itemsList}\n\nPlease share availability, bulk slab rates, and transit timeline.`
+    );
+    window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
+  };
+
+  const toggleAddToInquiry = (plant) => {
+    if (inquiryList.some(item => item.id === plant.id)) {
+      setInquiryList(inquiryList.filter(item => item.id !== plant.id));
+    } else {
+      setInquiryList([...inquiryList, plant]);
+      setIsDrawerOpen(true);
+    }
+  };
+
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    setCategoryFilter("All");
+    setClimateFilter("All");
+    setPurposeFilter("All");
+    setLandSizeFilter("All");
+    setPlantTypeFilter("All");
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FBFBEE]/40 text-[#1F2F23] font-sans antialiased selection:bg-[#2C4A34] selection:text-white">
+      {/* ---------------- TOP NOTIFICATION BAR ---------------- */}
+      <div className="bg-[#1C3323] text-[#D8E6D9] text-xs py-2 px-4 border-b border-[#2C4A34]/40 font-medium">
+        <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+          <div className="flex items-center gap-2">
+            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>B2B Direct Nursery Supply: Commercial Fruit Trees & Rare Grafted Mother Cultivars</span>
+          </div>
+          <div className="flex items-center gap-6">
+            <span>Minimum Commercial Batch: 25+ Units</span>
+            <a href="tel:+919064240211" className="hover:text-white transition flex items-center gap-1 font-mono">
+              <PhoneCall className="w-3 h-3" /> +91 90642 40211
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* ---------------- NAVIGATION ---------------- */}
+      <header className="sticky top-0 z-40 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#E3E0D6]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 bg-[#2C4A34] rounded-lg flex items-center justify-center text-[#F5F7F4] shadow-sm">
+              <Sprout className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="font-serif text-2xl font-bold tracking-tight text-[#16271C] block leading-none">
+                AGRO BLOOMERS CO.
+              </span>
+              <span className="text-[10px] tracking-widest uppercase font-semibold text-[#5A7360] mt-1 block">
+                Grower Hub & Nursery Estate
+              </span>
+            </div>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#384C3D]">
+            <a href="#catalogue" className="hover:text-[#16271C] transition">300+ Varieties</a>
+            <a href="#how-it-works" className="hover:text-[#16271C] transition">Transit & Logistics</a>
+            <a href="#bulk-inquiry" className="hover:text-[#16271C] transition">Submit Indent Sheet</a>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setIsDrawerOpen(true)}
+              className="relative p-2.5 rounded-full hover:bg-[#EFECE3] border border-[#DDD9CD] text-[#2C4A34] transition flex items-center gap-2"
+              title="View Plant Inquiry Sheet"
+            >
+              <FileSpreadsheet className="w-5 h-5" />
+              <span className="hidden sm:inline text-xs font-semibold uppercase tracking-wider">Draft Indent</span>
+              {inquiryList.length > 0 && (
+                <span className="bg-[#2C4A34] text-white text-[11px] font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                  {inquiryList.length}
+                </span>
+              )}
+            </button>
+
+            <a
+              href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20am%20looking%20for%20commercial%20fruit%20plants%20bulk%20supply."
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition shadow-sm shadow-[#25D366]/20"
+            >
+              <MessageCircle className="w-4 h-4 fill-current" />
+              <span>Direct WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      {/* ---------------- HERO SECTION ---------------- */}
+      <section className="relative pt-16 pb-20 overflow-hidden bg-gradient-to-b from-[#FAF9F5] via-[#F4F3EB] to-[#FAF9F5]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#E5ECE5] text-[#2C4A34] text-xs font-semibold uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5 text-[#2C4A34]" />
+                Direct-To-Farm Wholesale Propagation
+              </div>
+
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#142318] leading-[1.15] font-semibold tracking-tight">
+                India&apos;s Premium Wholesale Nursery for Grafted Fruit Plants.
+              </h1>
+
+              <p className="text-lg text-[#4E6152] max-w-2xl leading-relaxed">
+                Direct from master growers. 300+ rare and commercial varieties engineered for maximum yield, high orchard viability, and elite architectural landscaping.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <a
+                  href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20please%20send%20current%20wholesale%20lorry-load%20rate%20sheet."
+                  target="_blank"
+                  rel="noreferrer"
+                  className="bg-[#2C4A34] hover:bg-[#1D3323] text-white font-medium px-6 py-3.5 rounded-lg transition duration-200 shadow-md flex items-center gap-2"
+                >
+                  <MessageCircle className="w-5 h-5 text-emerald-400" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+                <a
+                  href="#catalogue"
+                  className="bg-transparent hover:bg-[#EFECE3] text-[#2C4A34] font-medium px-6 py-3.5 rounded-lg border border-[#A7BAAA] transition duration-200 flex items-center gap-2"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>View Catalogue (303 Varieties)</span>
+                </a>
+              </div>
+
+              {/* B2B Notice */}
+              <div className="p-3.5 rounded-md bg-[#EDE9DE]/70 border border-[#D9D4C7] max-w-xl text-xs text-[#526355]">
+                <strong className="text-[#203324] font-semibold">Wholesale Pricing Standard:</strong> Listed figures represent baseline reference single-unit rates. Commercial lot orders (50 to 5,000+ units) receive graded tier wholesale discounts via direct quotation.
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="relative mx-auto max-w-md lg:max-w-none">
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/4.8]">
+                  <img
+                    src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1000&q=80"
+                    alt="Agro Bloomers Commercial Fruit Tree Nursery"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent flex flex-col justify-end p-6 text-white">
+                    <span className="text-xs uppercase tracking-widest text-emerald-300 font-bold">Field-Ready Stock</span>
+                    <p className="font-serif text-xl font-medium mt-1">High-survival mother scion wood & clonal rootstocks</p>
+                  </div>
+                </div>
+
+                {/* Floating badge */}
+                <div className="absolute -bottom-5 -left-5 bg-white p-4 rounded-xl shadow-lg border border-[#E3E0D6] hidden sm:flex items-center gap-3">
+                  <div className="bg-[#EEF3EF] p-2.5 rounded-lg text-[#2C4A34]">
+                    <Layers className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500 font-medium">Pan-India Freight</div>
+                    <div className="text-sm font-bold text-[#142318]">Safe Lorry Transit</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- TRUST BAR (NO GST MENTION) ---------------- */}
+      <section className="border-y border-[#E2DFD2] bg-[#FAF8F2]">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-full bg-[#E5EBE5] flex items-center justify-center text-[#2C4A34] shrink-0">
+                <Sprout className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-[#1D3123]">Direct from Growers</h4>
+                <p className="text-xs text-[#5C7060]">Eliminates commission agents</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-full bg-[#E5EBE5] flex items-center justify-center text-[#2C4A34] shrink-0">
+                <Truck className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-[#1D3123]">Pan-India Lorry Transport</h4>
+                <p className="text-xs text-[#5C7060]">Ventilated nursery logistics</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-full bg-[#E5EBE5] flex items-center justify-center text-[#2C4A34] shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-[#1D3123]">Grafted & True-to-Type</h4>
+                <p className="text-xs text-[#5C7060]">Strict mother plant integrity</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3.5">
+              <div className="w-10 h-10 rounded-full bg-[#E5EBE5] flex items-center justify-center text-[#2C4A34] shrink-0">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-[#1D3123]">Orchard Viability Care</h4>
+                <p className="text-xs text-[#5C7060]">Root-balled moisture packing</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- MAIN CATALOGUE & FILTER SECTION ---------------- */}
+      <section id="catalogue" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-[#E0DCCF] gap-4">
+          <div>
+            <span className="text-xs uppercase font-bold tracking-widest text-[#536E59]">Commercial Nursery Portfolio</span>
+            <h2 className="font-serif text-3xl sm:text-4xl text-[#182B1E] font-semibold mt-1">
+              Select Cultivars for Quote
+            </h2>
+          </div>
+          <div className="text-sm text-[#5C7060] font-medium">
+            Showing <span className="font-bold text-[#182B1E]">{filteredPlants.length}</span> verified plant lines
+          </div>
+        </div>
+
+        {/* SEARCH & FILTER CONTROLS */}
+        <div className="bg-[#FAF9F5] p-5 rounded-xl border border-[#DED9CB] shadow-sm mb-10 space-y-4">
+          {/* Top Search Bar */}
+          <div className="relative">
+            <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search by variety name (e.g. Miyazaki, VNR Guava, Hass Avocado, Seedless Mosambi)..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-11 pr-4 py-3 bg-white border border-[#D5CFC0] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#2C4A34] focus:border-transparent"
+            />
+          </div>
+
+          {/* Filter Dropdowns Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2">
+            {/* Fruit Group */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4E6352] mb-1">Variety Type</label>
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                className="w-full bg-white border border-[#D5CFC0] rounded-md px-3 py-2 text-xs text-[#203324] font-medium focus:ring-1 focus:ring-[#2C4A34]"
+              >
+                <option value="All">All Categories</option>
+                <option value="Mango">Mango</option>
+                <option value="Citrus & Lime">Citrus & Lime</option>
+                <option value="Guava">Guava</option>
+                <option value="Banana">Banana</option>
+                <option value="Apple">Low-Chill Apple</option>
+                <option value="Coconut">Coconut</option>
+                <option value="Tropical Exotics">Tropical Exotics</option>
+                <option value="Rare & Unique">Rare & Unique</option>
+                <option value="Spices">Spice Plants</option>
+              </select>
+            </div>
+
+            {/* Climate */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4E6352] mb-1">Target Climate</label>
+              <select
+                value={climateFilter}
+                onChange={(e) => setClimateFilter(e.target.value)}
+                className="w-full bg-white border border-[#D5CFC0] rounded-md px-3 py-2 text-xs text-[#203324] font-medium focus:ring-1 focus:ring-[#2C4A34]"
+              >
+                <option value="All">All Climates</option>
+                <option value="Tropical">Tropical Plains</option>
+                <option value="Subtropical">Subtropical</option>
+                <option value="Low-Chill">Low-Chill (Warm Winter)</option>
+              </select>
+            </div>
+
+            {/* Purpose */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4E6352] mb-1">Plantation Goal</label>
+              <select
+                value={purposeFilter}
+                onChange={(e) => setPurposeFilter(e.target.value)}
+                className="w-full bg-white border border-[#D5CFC0] rounded-md px-3 py-2 text-xs text-[#203324] font-medium focus:ring-1 focus:ring-[#2C4A34]"
+              >
+                <option value="All">All Usages</option>
+                <option value="Commercial Orchard">Commercial Orchard</option>
+                <option value="Terrace/Balcony">Balcony & Potted</option>
+                <option value="Landscape">Estate Landscape</option>
+              </select>
+            </div>
+
+            {/* Land Size */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4E6352] mb-1">Acreage Fit</label>
+              <select
+                value={landSizeFilter}
+                onChange={(e) => setLandSizeFilter(e.target.value)}
+                className="w-full bg-white border border-[#D5CFC0] rounded-md px-3 py-2 text-xs text-[#203324] font-medium focus:ring-1 focus:ring-[#2C4A34]"
+              >
+                <option value="All">All Land Sizes</option>
+                <option value="Small (<1 acre)">Small (&lt; 1 Acre)</option>
+                <option value="Medium (1-5 acres)">Medium (1 - 5 Acres)</option>
+                <option value="Commercial (>5 acres)">Bulk Farm (&gt; 5 Acres)</option>
+              </select>
+            </div>
+
+            {/* Plant Spec */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4E6352] mb-1">Propagation Spec</label>
+              <select
+                value={plantTypeFilter}
+                onChange={(e) => setPlantTypeFilter(e.target.value)}
+                className="w-full bg-white border border-[#D5CFC0] rounded-md px-3 py-2 text-xs text-[#203324] font-medium focus:ring-1 focus:ring-[#2C4A34]"
+              >
+                <option value="All">All Specs</option>
+                <option value="Grafted">Grafted</option>
+                <option value="Air Layered">Air Layered</option>
+                <option value="Tissue Culture">Tissue Culture</option>
+                <option value="Seedling">Seedling</option>
+              </select>
+            </div>
+          </div>
+
+          {(categoryFilter !== "All" || climateFilter !== "All" || purposeFilter !== "All" || landSizeFilter !== "All" || plantTypeFilter !== "All" || searchQuery) && (
+            <div className="pt-2 flex justify-end">
+              <button
+                onClick={clearAllFilters}
+                className="text-xs text-red-700 hover:text-red-900 font-semibold underline underline-offset-4 flex items-center gap-1"
+              >
+                Reset All Filter Parameters
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* PRODUCT GRID */}
+        {filteredPlants.length === 0 ? (
+          <div className="text-center py-16 bg-white rounded-xl border border-dashed border-gray-300">
+            <Sprout className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+            <h3 className="text-base font-semibold text-gray-700">No plant varieties match your filter criteria</h3>
+            <p className="text-xs text-gray-500 mt-1">Try resetting the climate or plant type dropdowns.</p>
+            <button
+              onClick={clearAllFilters}
+              className="mt-4 px-4 py-2 bg-[#2C4A34] text-white text-xs font-semibold rounded-md"
+            >
+              Reset All Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredPlants.map((plant) => {
+              const isInList = inquiryList.some(item => item.id === plant.id);
+
+              return (
+                <div
+                  key={plant.id}
+                  className="bg-white rounded-xl border border-[#E1DDD0] hover:border-[#2C4A34]/50 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between overflow-hidden"
+                >
+                  <div>
+                    {/* Plant Card Header Image / Placeholder */}
+                    <div className="relative aspect-[16/10] bg-[#ECE9DF] overflow-hidden">
+                      <img
+                        src={plant.image || "https://images.unsplash.com/photo-1592150621744-aca64f48394a?auto=format&fit=crop&w=600&q=80"}
+                        alt={plant.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        loading="lazy"
+                      />
+                      <span className="absolute top-2.5 left-2.5 bg-[#FAF9F5]/90 backdrop-blur-sm text-[#243B2B] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
+                        {plant.category}
+                      </span>
+                    </div>
+
+                    {/* Metadata Content */}
+                    <div className="p-4 space-y-2">
+                      <div className="min-h-[46px]">
+                        <h3 className="font-serif font-bold text-base text-[#182B1E] leading-snug">
+                          {plant.name}
+                        </h3>
+                        <p className="text-[11px] font-mono italic text-[#637867] truncate mt-0.5">
+                          {plant.botanical}
+                        </p>
+                      </div>
+
+                      {/* Specs Badge Pills */}
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        <span className="text-[10px] bg-[#F1EFE8] text-[#475C4B] px-2 py-0.5 rounded">
+                          {plant.climate}
+                        </span>
+                        <span className="text-[10px] bg-[#F1EFE8] text-[#475C4B] px-2 py-0.5 rounded">
+                          {plant.plantType}
+                        </span>
+                        <span className="text-[10px] bg-[#F1EFE8] text-[#475C4B] px-2 py-0.5 rounded">
+                          {plant.purpose}
+                        </span>
+                      </div>
+
+                      {/* Price Section */}
+                      <div className="pt-3 border-t border-[#EDE8DC] flex items-baseline justify-between">
+                        <div>
+                          <span className="text-[10px] uppercase font-bold text-[#768C7A] block">Starting from</span>
+                          <span className="font-serif text-lg font-bold text-[#1F3625]">
+                            ₹{plant.price}
+                          </span>
+                          <span className="text-[11px] text-[#768C7A]"> / unit</span>
+                        </div>
+                        <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                          Bulk Tier Avail.
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions Bar */}
+                  <div className="p-4 pt-0 grid grid-cols-2 gap-2 mt-2">
+                    <button
+                      onClick={() => toggleAddToInquiry(plant)}
+                      className={`text-xs font-semibold py-2 px-2 rounded-lg border transition text-center ${
+                        isInList
+                          ? 'bg-[#2C4A34] text-white border-[#2C4A34]'
+                          : 'bg-[#FAF8F2] text-[#2C4A34] border-[#D0CBC0] hover:bg-[#EFECE1]'
+                      }`}
+                    >
+                      {isInList ? "✓ Added" : "+ Add to List"}
+                    </button>
+
+                    <button
+                      onClick={() => openSingleWhatsApp(plant.name, plant.price)}
+                      className="text-xs font-semibold py-2 px-2 rounded-lg bg-[#25D366]/10 text-[#0f7a36] hover:bg-[#25D366] hover:text-white transition flex items-center justify-center gap-1.5"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>WhatsApp</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* ---------------- HOW IT WORKS SECTION ---------------- */}
+      <section id="how-it-works" className="py-20 bg-[#F4F1E8] border-t border-[#E3DFC2]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="text-xs uppercase font-bold tracking-widest text-[#58735F]">Commercial Fulfillment</span>
+            <h2 className="font-serif text-3xl sm:text-4xl text-[#182B1E] font-semibold mt-1">
+              How Agro Bloomers Operates
+            </h2>
+            <p className="text-sm text-[#5B6E60] mt-2">
+              Our professional B2B supply pipeline ensures reliable transit, live verification, and orchard-grade mortality protection.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-8">
+            <div className="bg-white/80 backdrop-blur p-6 rounded-xl border border-[#DED9CB] relative">
+              <span className="font-serif text-3xl font-bold text-[#A5B8A9] block mb-2">01</span>
+              <h3 className="font-bold text-base text-[#182B1E] mb-1">Send Requirement</h3>
+              <p className="text-xs text-[#526656] leading-relaxed">
+                Add plants to your indent list or send your target acreage and variety list directly via WhatsApp or document upload.
+              </p>
+            </div>
+
+            <div className="bg-white/80 backdrop-blur p-6 rounded-xl border border-[#DED9CB] relative">
+              <span className="font-serif text-3xl font-bold text-[#A5B8A9] block mb-2">02</span>
+              <h3 className="font-bold text-base text-[#182B1E] mb-1">Get Quote & Live Media</h3>
+              <p className="text-xs text-[#526656] leading-relaxed">
+                We return wholesale tier slab rates alongside current geotagged nursery videos of the exact grafted plant batches.
+              </p>
+            </div>
+
+            <div className="bg-white/80 backdrop-blur p-6 rounded-xl border border-[#DED9CB] relative">
+              <span className="font-serif text-3xl font-bold text-[#A5B8A9] block mb-2">03</span>
+              <h3 className="font-bold text-base text-[#182B1E] mb-1">Grading & Root-Balling</h3>
+              <p className="text-xs text-[#526656] leading-relaxed">
+                Qualified horticulturists grade scion height, secure root balls with moisture retaining media, and load ventilated frames.
+              </p>
+            </div>
+
+            <div className="bg-white/80 backdrop-blur p-6 rounded-xl border border-[#DED9CB] relative">
+              <span className="font-serif text-3xl font-bold text-[#A5B8A9] block mb-2">04</span>
+              <h3 className="font-bold text-base text-[#182B1E] mb-1">Pan-India Freight Delivery</h3>
+              <p className="text-xs text-[#526656] leading-relaxed">
+                Direct dispatch via dedicated lorries or verified nursery transport networks to your project site or farm gate.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- BULK FILE UPLOAD & CONTACT SECTION ---------------- */}
+      <section id="bulk-inquiry" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#1C3323] text-white rounded-3xl p-8 sm:p-12 lg:p-16 overflow-hidden relative shadow-xl">
+          <div className="max-w-3xl space-y-4">
+            <span className="text-xs uppercase tracking-widest text-emerald-300 font-bold">Have an Existing Plant List?</span>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold">
+              Submit Your Indent Sheet for Wholesale Quotation
+            </h2>
+            <p className="text-sm text-emerald-100/80 leading-relaxed">
+              If your landscape architect or plantation consultant has provided an Excel/PDF list of plant requirements, upload it here or WhatsApp it to our propagation desk.
+            </p>
+
+            {/* Dropzone */}
+            <div className="mt-8 pt-4">
+              <div 
+                className="border-2 border-dashed border-[#446A4D] hover:border-emerald-400 bg-[#25422D]/60 rounded-2xl p-8 text-center transition cursor-pointer"
+                onClick={() => document.getElementById('indent-file-input')?.click()}
+              >
+                <input
+                  id="indent-file-input"
+                  type="file"
+                  className="hidden"
+                  accept=".pdf,.xlsx,.xls,.csv,.doc,.docx"
+                  onChange={(e) => setUploadedFile(e.target.files[0])}
+                />
+                <UploadCloud className="w-10 h-10 text-emerald-300 mx-auto mb-2" />
+                <h4 className="text-sm font-semibold text-white">
+                  {uploadedFile ? `Selected: ${uploadedFile.name}` : "Click to select or drag & drop Indent List"}
+                </h4>
+                <p className="text-xs text-emerald-200/60 mt-1">Supports Excel, PDF, CSV, Word formats (Max 15MB)</p>
+              </div>
+
+              {uploadedFile && (
+                <div className="mt-4 flex items-center justify-between bg-[#294B33] p-3 rounded-lg">
+                  <div className="flex items-center gap-2 text-xs text-emerald-100">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>File attached: <strong>{uploadedFile.name}</strong></span>
+                  </div>
+                  <a
+                    href={`https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20have%20an%20indent%20sheet%20ready%20named%20"${encodeURIComponent(uploadedFile.name)}"%20for%20a%20bulk%20quote.`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs bg-[#25D366] hover:bg-[#20ba59] text-white px-3 py-1.5 rounded font-bold transition flex items-center gap-1"
+                  >
+                    Send on WhatsApp <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-6 flex flex-wrap items-center gap-4 text-xs text-emerald-200/70">
+              <div className="flex items-center gap-1">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Response turnaround: &lt; 3 Hours
+              </div>
+              <div className="flex items-center gap-1">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Root-ball packaging guaranteed
+              </div>
+              <div className="flex items-center gap-1">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Lorry transport coordination
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- FOOTER ---------------- */}
+      <footer className="bg-[#14261A] text-[#BACDBF] text-xs py-12 border-t border-[#263D2D]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[#233829]">
+            <div className="space-y-3">
+              <div className="font-serif text-lg text-white font-bold tracking-wide">
+                AGRO BLOOMERS CO.
+              </div>
+              <p className="text-[#8FA795] leading-relaxed">
+                Wholesale commercial nursery supplying verified high-yielding grafted mother fruit varieties across India.
+              </p>
+            </div>
+
+            <div>
+              <h5 className="font-bold text-white uppercase tracking-wider mb-3">Key Cultivar Lines</h5>
+              <ul className="space-y-2 text-[#8FA795]">
+                <li>Miyazaki & All-Time Mangoes</li>
+                <li>VNR Bihi & Taiwan Pink Guava</li>
+                <li>Kagzi Lime & Australian Caviar Lime</li>
+                <li>Low-Chill Hariman 99 Apples</li>
+              </ul>
+            </div>
+
+            <div>
+              <h5 className="font-bold text-white uppercase tracking-wider mb-3">Logistics & Supply</h5>
+              <ul className="space-y-2 text-[#8FA795]">
+                <li>Direct Farm Truckload Dispatch</li>
+                <li>Commercial Orchard Layout Planning</li>
+                <li>Mother Scion True-to-Type Guarantee</li>
+                <li>Safe Transit Root Protection</li>
+              </ul>
+            </div>
+
+            <div>
+              <h5 className="font-bold text-white uppercase tracking-wider mb-3">Order Desk</h5>
+              <p className="text-[#8FA795]">Direct WhatsApp / Voice Support:</p>
+              <p className="text-white font-mono font-bold text-sm mt-1">+91 90642 40211</p>
+              <p className="text-[#8FA795] mt-2">Mon - Sat: 8:00 AM – 7:30 PM</p>
+            </div>
+          </div>
+
+          <div className="pt-8 flex flex-col sm:flex-row justify-between items-center text-[#728A77] text-[11px] gap-4">
+            <p>© {new Date().getFullYear()} Agro Bloomers Co. All Rights Reserved. Commercial Wholesale Plant Nursery.</p>
+            <p>Direct Farm Sourcing · No Retail Middlemen</p>
+          </div>
+        </div>
+      </footer>
+
+      {/* ---------------- FLOATING WHATSAPP BUTTON (BOTTOM-RIGHT) ---------------- */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+        <a
+          href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20want%20to%20inquire%20about%20fruit%20plants%20bulk%20wholesale%20rates."
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white px-4 py-3 rounded-full shadow-2xl transition duration-300 hover:scale-105 group font-medium"
+          aria-label="Direct WhatsApp Order Desk"
+        >
+          <MessageCircle className="w-6 h-6 fill-current" />
+          <span className="text-sm font-bold tracking-wide">Wholesale Desk</span>
+        </a>
+      </div>
+
+      {/* ---------------- SLIDE-OVER INQUIRY DRAWER ---------------- */}
+      {isDrawerOpen && (
+        <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex justify-end">
+          <div className="w-full max-w-md bg-[#FAF9F5] h-full shadow-2xl flex flex-col border-l border-[#DCD6C7] animate-in slide-in-from-right duration-200">
+            {/* Drawer Header */}
+            <div className="p-4 bg-[#213827] text-white flex items-center justify-between">
+              <div>
+                <h3 className="font-serif font-bold text-lg">Draft Wholesale Indent</h3>
+                <p className="text-xs text-emerald-200">{inquiryList.length} varieties selected</p>
+              </div>
+              <button
+                onClick={() => setIsDrawerOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-white transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Drawer Items List */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {inquiryList.length === 0 ? (
+                <div className="text-center py-12 text-gray-500">
+                  <FileSpreadsheet className="w-12 h-12 mx-auto text-gray-300 mb-2" />
+                  <p className="text-sm font-semibold">Your inquiry list is empty</p>
+                  <p className="text-xs text-gray-400 mt-1">Browse the 300+ catalogue varieties and click "+ Add to List" to build your order.</p>
+                </div>
+              ) : (
+                inquiryList.map((item) => (
+                  <div key={item.id} className="bg-white p-3.5 rounded-lg border border-[#DDD7C9] flex items-center justify-between shadow-sm">
+                    <div>
+                      <h4 className="text-sm font-bold text-[#1C3122]">{item.name}</h4>
+                      <p className="text-[11px] text-gray-500 font-mono italic">{item.botanical}</p>
+                      <div className="text-xs font-bold text-[#2C4A34] mt-1">
+                        Base: ₹{item.price} / unit
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => toggleAddToInquiry(item)}
+                      className="text-gray-400 hover:text-red-600 p-1.5 transition"
+                      title="Remove item"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Drawer Footer */}
+            {inquiryList.length > 0 && (
+              <div className="p-4 bg-white border-t border-[#DCD6C7] space-y-3">
+                <div className="text-xs text-gray-600 bg-[#F4F1E8] p-2.5 rounded">
+                  💡 <strong>Bulk Note:</strong> Click below to transfer this exact {inquiryList.length}-item list to WhatsApp. We will reply with wholesale tiered pricing and lorry availability.
+                </div>
+                <button
+                  onClick={openBulkInquiryWhatsApp}
+                  className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-[#25D366]/20"
+                >
+                  <MessageCircle className="w-5 h-5 fill-current" />
+                  <span>Request Bulk Quote on WhatsApp</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
