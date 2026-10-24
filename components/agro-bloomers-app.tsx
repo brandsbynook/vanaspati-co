@@ -129,7 +129,7 @@ const RAW_PLANTS_DATA = [
     image: "https://images.unsplash.com/photo-1543362906-acfc16c67564?auto=format&fit=crop&w=600&q=80"
   },
 
-  // Transcribed High-Value Commercial Lines from Agro Bloomers PDF Catalogue
+  // Transcribed High-Value Commercial Lines from The Vanaspati Co. PDF Catalogue
   { id: "alphonso_mango", name: "Alphonso / Ratnagiri Mango", botanical: "Mangifera indica 'Alphonso'", category: "Mango", price: 470, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
   { id: "kesar_mango", name: "Gir Kesar Mango", botanical: "Mangifera indica 'Kesar'", category: "Mango", price: 440, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
   { id: "sweet_mallika", name: "Sweet Mallika Mango", botanical: "Mangifera indica 'Mallika'", category: "Mango", price: 340, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Medium (1-5 acres)", plantType: "Grafted (2-3ft)" },
@@ -682,7 +682,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-xs uppercase font-bold tracking-widest text-[#58735F]">Commercial Fulfillment</span>
             <h2 className="font-serif text-3xl sm:text-4xl text-[#182B1E] font-semibold mt-1">
-              How Agro Bloomers Operates
+              How The Vanaspati Co. Operates
             </h2>
             <p className="text-sm text-[#5B6E60] mt-2">
               Our professional B2B supply pipeline ensures reliable transit, live verification, and orchard-grade mortality protection.
@@ -728,7 +728,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       {/* ---------------- BULK FILE UPLOAD & CONTACT SECTION ---------------- */}
       <section id="bulk-inquiry" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[#1C3323] text-white rounded-3xl p-8 sm:p-12 lg:p-16 overflow-hidden relative shadow-xl">
-          <div className="max-w-3xl space-y-4">
+          <div className="mx-auto max-w-3xl space-y-4 text-center">
             <span className="text-xs uppercase tracking-widest text-emerald-300 font-bold">Have an Existing Plant List?</span>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold">
               Submit Your Indent Sheet for Wholesale Quotation
@@ -775,7 +775,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               )}
             </div>
 
-            <div className="pt-6 flex flex-wrap items-center gap-4 text-xs text-emerald-200/70">
+            <div className="pt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-emerald-200/70">
               <div className="flex items-center gap-1">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Response turnaround: &lt; 3 Hours
               </div>
@@ -827,7 +827,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 <ul className="space-y-2 text-[#8FA795]">
                 <li><a href="#how-it-works" className="transition hover:text-white">Direct Farm Truckload Dispatch</a></li>
                 <li><a href="#how-it-works" className="transition hover:text-white">Commercial Orchard Layout Planning</a></li>
-                <li><a href="#bulk-inquiry" className="transition hover:text-white">Mother Scion True-to-Type Guarantee</a></li>
+                <li><a href="#how-it-works" className="transition hover:text-white">Mother Scion True-to-Type Guarantee</a></li>
                 <li><a href="#how-it-works" className="transition hover:text-white">Safe Transit Root Protection</a></li>
               </ul>
             </div>
