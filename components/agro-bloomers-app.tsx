@@ -174,6 +174,34 @@ const PLANTS_DATA = RAW_PLANTS_DATA.map((plant) => ({
   image: `https://source.unsplash.com/600x400/?${encodeURIComponent(CATEGORY_IMAGE_QUERIES[plant.category] || "fruit tree")}`
 }));
 
+function PlantCardImage({ src, alt }: { src?: string; alt: string }) {
+  const [hasError, setHasError] = useState(!src);
+
+  if (hasError) {
+    return (
+      <div
+        role="img"
+        aria-label={`${alt} image unavailable`}
+        className="flex h-full w-full items-center justify-center bg-[#E5EEE5]"
+      >
+        <div className="flex size-16 items-center justify-center rounded-full border border-[#B6CDB8] bg-[#F3F7F1] text-[#2C4A34] shadow-sm">
+          <Sprout className="size-8" strokeWidth={1.5} aria-hidden="true" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+      loading="lazy"
+      onError={() => setHasError(true)}
+    />
+  );
+}
+
 export default function AgroBloomersApp() {
   // --- INQUIRY DRAWER STATE ---
   const [inquiryList, setInquiryList] = useState([]);
@@ -587,12 +615,7 @@ src="/images/commercial-nursery-greenhouse.png"
                   <div>
                     {/* Plant Card Header Image / Placeholder */}
                     <div className="relative aspect-[16/10] bg-[#ECE9DF] overflow-hidden">
-                      <img
-                        src={plant.image || "https://images.unsplash.com/photo-1592150621744-aca64f48394a?auto=format&fit=crop&w=600&q=80"}
-                        alt={plant.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                        loading="lazy"
-                      />
+                      <PlantCardImage src={plant.image} alt={plant.name} />
                       <span className="absolute top-2.5 left-2.5 bg-[#FAF9F5]/90 backdrop-blur-sm text-[#243B2B] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
                         {plant.category}
                       </span>
