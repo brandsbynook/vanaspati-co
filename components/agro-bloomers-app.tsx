@@ -790,6 +790,40 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
         </div>
       </section>
 
+      {/* ---------------- BULK SUPPLY BANNER ---------------- */}
+      <section className="px-4 pb-20 pt-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#1C3323] px-6 py-12 text-[#F2EFE9] shadow-xl sm:px-10 sm:py-14 lg:px-16 lg:py-16">
+          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+            <div className="max-w-3xl">
+              <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#A5B8A9]">Built for scale</span>
+              <h2 className="mt-3 max-w-2xl font-serif text-3xl font-semibold leading-tight text-[#F7F4EC] sm:text-4xl">
+                Scaling Orchards &amp; Commercial Landscapes.
+              </h2>
+              <p className="mt-5 max-w-2xl text-sm leading-7 text-[#D4E0D6] sm:text-base">
+                From single-acre farm expansions to multi-hectare township plantations, we supply verified, high-yield grafted stock. Our nursery handles the grading, root-balling, and logistics so your project stays on schedule.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[#446A4D] pt-5 text-xs font-semibold text-[#D4E0D6] sm:gap-x-7">
+                {['Andhra Pradesh', 'Telangana', 'Karnataka', 'Tamil Nadu', 'Maharashtra', 'Pan-India'].map((state) => (
+                  <span key={state} className="flex items-center gap-2">
+                    <span className="size-1.5 rounded-full bg-[#A5B8A9]" aria-hidden="true" />
+                    {state}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <a
+              href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20discuss%20a%20bulk%20requirement."
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F2EFE9] px-6 py-4 text-sm font-bold text-[#1C3323] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B8A9] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C3323]"
+            >
+              Discuss a Bulk Requirement
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* ---------------- FOOTER ---------------- */}
       <footer className="bg-[#14261A] text-[#BACDBF] text-xs py-12 border-t border-[#263D2D]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
