@@ -220,6 +220,17 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!fullCatalogue) return;
+    const params = new URLSearchParams(window.location.search);
+    setSearchQuery(params.get("search") || "");
+    setCategoryFilter(params.get("category") || "All");
+    setClimateFilter(params.get("climate") || "All");
+    setPurposeFilter(params.get("purpose") || "All");
+    setLandSizeFilter(params.get("landSize") || "All");
+    setPlantTypeFilter(params.get("plantType") || "All");
+  }, [fullCatalogue]);
+
   // --- INQUIRY DRAWER STATE ---
   const [inquiryList, setInquiryList] = useState<InquiryPlant[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -231,9 +242,29 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
   const [purposeFilter, setPurposeFilter] = useState("All");
   const [landSizeFilter, setLandSizeFilter] = useState("All");
   const [plantTypeFilter, setPlantTypeFilter] = useState("All");
+  const [homepageSearchQuery, setHomepageSearchQuery] = useState("");
   const [homepageFruitFilter, setHomepageFruitFilter] = useState("All");
   const [homepageClimateFilter, setHomepageClimateFilter] = useState("All");
+  const [homepagePurposeFilter, setHomepagePurposeFilter] = useState("All");
+  const [homepageLandSizeFilter, setHomepageLandSizeFilter] = useState("All");
   const [homepagePropagationFilter, setHomepagePropagationFilter] = useState("All");
+
+  const openHomepageCatalogue = (overrides: Record<string, string> = {}) => {
+    const params = new URLSearchParams();
+    const filters = {
+      search: homepageSearchQuery,
+      category: homepageFruitFilter,
+      climate: homepageClimateFilter,
+      purpose: homepagePurposeFilter,
+      landSize: homepageLandSizeFilter,
+      plantType: homepagePropagationFilter,
+      ...overrides,
+    };
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value && value !== "All") params.set(key, value);
+    });
+    window.location.href = `/catalogue${params.toString() ? `?${params.toString()}` : ""}`;
+  };
 
   // --- FILE UPLOAD STATE ---
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -448,25 +479,36 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
       {!fullCatalogue && (
         <section aria-label="Homepage plant planner" className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#D9D5C9] bg-[#FAF9F5] p-3 shadow-[0_12px_35px_rgba(31,45,36,0.08)] sm:p-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <div className="flex shrink-0 items-center gap-3 px-2 sm:px-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-[#E5EBE5] text-[#2C4A34]"><Search className="size-4" aria-hidden="true" /></div>
-                <div><p className="text-sm font-bold text-[#1F2D24]">Plan your planting list</p><p className="text-xs text-[#6A776C]">Filter verified stock</p></div>
-              </div>
-              <div className="grid flex-1 gap-2 sm:grid-cols-3">
-                <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Fruit Type
-                  <select value={homepageFruitFilter} onChange={(e) => setHomepageFruitFilter(e.target.value)} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All fruit types</option><option value="Mango">Mango</option><option value="Citrus & Lime">Citrus</option><option value="Tropical Exotics">Exotic</option></select>
-                </label>
-                <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Climate
-                  <select value={homepageClimateFilter} onChange={(e) => setHomepageClimateFilter(e.target.value)} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All climates</option><option value="Tropical">Tropical</option><option value="Subtropical">Subtropical</option><option value="Low-Chill">Low-chill</option></select>
-                </label>
-                <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Propagation Type
-                  <select value={homepagePropagationFilter} onChange={(e) => setHomepagePropagationFilter(e.target.value)} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All propagation</option><option value="Grafted">Grafted</option><option value="Seedling">Seedling</option></select>
-                </label>
-              </div>
-              <a href="/catalogue" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#2C4A34] px-5 text-sm font-bold text-white transition hover:bg-[#1F3828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B8A9]"><span>Search Catalogue</span><ArrowUpRight className="size-4" aria-hidden="true" /></a>
+          <div className="rounded-2xl border border-[#D9D5C9] bg-white p-5 shadow-[0_18px_45px_rgba(31,45,36,0.10)] sm:p-7">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-[#E5EBE5] text-[#2C4A34]"><Search className="size-4" aria-hidden="true" /></div>
+              <div><p className="text-sm font-bold text-[#1F2D24]">Find the right planting stock</p><p className="text-xs text-[#6A776C]">Refine your brief, then browse the full catalogue</p></div>
             </div>
+            <label className="relative block">
+              <span className="sr-only">Search by variety name</span>
+              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#718071]" aria-hidden="true" />
+              <input value={homepageSearchQuery} onChange={(e) => setHomepageSearchQuery(e.target.value)} placeholder="Search by variety name (e.g. Miyazaki, VNR Guava...)" className="h-12 w-full rounded-xl border border-[#D5CFC0] bg-[#FAF9F5] pl-11 pr-4 text-sm text-[#203324] outline-none transition placeholder:text-[#8A938A] focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]" />
+            </label>
+            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+              <label className="flex flex-col gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Variety Type
+                <select value={homepageFruitFilter} onChange={(e) => { setHomepageFruitFilter(e.target.value); openHomepageCatalogue({ category: e.target.value }); }} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All Categories</option><option value="Mango">Mango</option><option value="Citrus & Lime">Citrus</option><option value="Tropical Exotics">Exotic</option></select>
+              </label>
+              <label className="flex flex-col gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Target Climate
+                <select value={homepageClimateFilter} onChange={(e) => { setHomepageClimateFilter(e.target.value); openHomepageCatalogue({ climate: e.target.value }); }} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All Climates</option><option value="Tropical">Tropical</option><option value="Subtropical">Subtropical</option><option value="Low-Chill">Low-chill</option></select>
+              </label>
+              <label className="flex flex-col gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Plantation Goal
+                <select value={homepagePurposeFilter} onChange={(e) => { setHomepagePurposeFilter(e.target.value); openHomepageCatalogue({ purpose: e.target.value }); }} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All Usages</option><option value="Commercial Orchard">Commercial Orchard</option><option value="Landscape">Landscape</option><option value="Terrace/Balcony">Terrace / Balcony</option></select>
+              </label>
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Acreage Fit
+                <select value={homepageLandSizeFilter} onChange={(e) => { setHomepageLandSizeFilter(e.target.value); openHomepageCatalogue({ landSize: e.target.value }); }} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All Land Sizes</option><option value="Small (&lt;1 acre)">Small (&lt;1 acre)</option><option value="Medium (1-5 acres)">Medium (1-5 acres)</option><option value="Commercial (&gt;5 acres)">Commercial (&gt;5 acres)</option></select>
+              </label>
+              <label className="flex flex-col gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Propagation Spec
+                <select value={homepagePropagationFilter} onChange={(e) => { setHomepagePropagationFilter(e.target.value); openHomepageCatalogue({ plantType: e.target.value }); }} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All Specs</option><option value="Grafted">Grafted</option><option value="Seedling">Seedling</option><option value="Tissue Culture">Tissue Culture</option></select>
+              </label>
+            </div>
+            <button type="button" onClick={() => openHomepageCatalogue()} className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#2C4A34] px-5 text-sm font-bold text-white transition hover:bg-[#1F3828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B8A9] sm:w-auto"><span>Search Catalogue</span><ArrowUpRight className="size-4" aria-hidden="true" /></button>
           </div>
         </section>
       )}
@@ -762,7 +804,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
       {/* ---------------- BULK FILE UPLOAD & CONTACT SECTION ---------------- */}
       <section id="bulk-inquiry" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#80866E]/90 text-white rounded-3xl border border-[#A5B8A9]/40 p-8 sm:p-12 lg:p-16 overflow-hidden relative shadow-xl">
+        <div className="bg-[#1F2D24] text-white rounded-3xl border border-[#3E5647] p-8 sm:p-12 lg:p-16 overflow-hidden relative shadow-xl">
           <div className="mx-auto max-w-3xl space-y-4 text-center">
             <span className="text-xs uppercase tracking-widest text-[#EDEAE1] font-bold">Have an Existing Plant List?</span>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold">
