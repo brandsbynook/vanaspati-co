@@ -182,7 +182,7 @@ function PlantCardImage({ src, alt }: { src?: string; alt: string }) {
       <div
         role="img"
         aria-label={`${alt} image unavailable`}
-        className="flex h-full w-full items-center justify-center bg-[#E5EEE5]"
+        className="flex h-full w-full items-center justify-center bg-[#A2AC73]"
       >
         <div className="flex size-16 items-center justify-center rounded-full border border-[#B6CDB8] bg-[#F3F7F1] text-[#2C4A34] shadow-sm">
           <Sprout className="size-8" strokeWidth={1.5} aria-hidden="true" />
@@ -276,7 +276,7 @@ export default function AgroBloomersApp() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFBEE]/40 text-[#1F2F23] font-sans antialiased selection:bg-[#2C4A34] selection:text-white">
+    <div className="min-h-screen bg-[#F2EFE9] text-[#1F2D24] font-sans antialiased selection:bg-[#2F4A3A] selection:text-white">
       {/* ---------------- TOP NOTIFICATION BAR ---------------- */}
       <div className="bg-[#1C3323] text-[#D8E6D9] text-xs py-2 px-4 border-b border-[#2C4A34]/40 font-medium">
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
@@ -297,8 +297,12 @@ export default function AgroBloomersApp() {
       <header className="sticky top-0 z-40 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#E3E0D6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-[#2C4A34] rounded-lg flex items-center justify-center text-[#F5F7F4] shadow-sm">
-              <Sprout className="w-6 h-6" />
+<div className="w-11 h-11 bg-[#1F2D24] rounded-lg flex items-center justify-center overflow-hidden shadow-sm">
+              <img
+                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/agroicon-BxEm923xTkohFr9RDlj8ZKQ1wuvlES.png"
+                alt="Agro Bloomers mark"
+                className="w-8 h-8 object-contain"
+              />
             </div>
             <div>
               <span className="font-serif text-2xl font-bold tracking-tight text-[#16271C] block leading-none">
@@ -335,7 +339,7 @@ export default function AgroBloomersApp() {
               href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20am%20looking%20for%20commercial%20fruit%20plants%20bulk%20supply."
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition shadow-sm shadow-[#25D366]/20"
+              className="inline-flex items-center gap-2 bg-[#2F4A3A] hover:bg-[#1F2D24] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition shadow-sm shadow-[#2F4A3A]/20"
             >
               <MessageCircle className="w-4 h-4 fill-current" />
               <span>Direct WhatsApp</span>
@@ -345,8 +349,14 @@ export default function AgroBloomersApp() {
       </header>
 
       {/* ---------------- HERO SECTION ---------------- */}
-      <section className="relative pt-16 pb-20 overflow-hidden bg-gradient-to-b from-[#FAF9F5] via-[#F4F3EB] to-[#FAF9F5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<section className="relative pt-16 pb-20 overflow-hidden bg-[#1F2D24] text-[#F2EFE9]">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-35 blur-[1px] scale-105"
+          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1589923188900-85dae523342b?auto=format&fit=crop&w=2000&q=85')" }}
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 bg-[#1F2D24]/80" aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#E5ECE5] text-[#2C4A34] text-xs font-semibold uppercase tracking-wider">
@@ -354,11 +364,11 @@ export default function AgroBloomersApp() {
                 Direct-To-Farm Wholesale Propagation
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#142318] leading-[1.15] font-semibold tracking-tight">
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#F2EFE9] leading-[1.15] font-semibold tracking-tight">
                 India&apos;s Premium Wholesale Nursery for Grafted Fruit Plants.
               </h1>
 
-              <p className="text-lg text-[#4E6152] max-w-2xl leading-relaxed">
+              <p className="text-lg text-[#D8DED2] max-w-2xl leading-relaxed">
                 Direct from master growers. 300+ rare and commercial varieties engineered for maximum yield, high orchard viability, and elite architectural landscaping.
               </p>
 
@@ -367,14 +377,14 @@ export default function AgroBloomersApp() {
                   href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20please%20send%20current%20wholesale%20lorry-load%20rate%20sheet."
                   target="_blank"
                   rel="noreferrer"
-                  className="bg-[#2C4A34] hover:bg-[#1D3323] text-white font-medium px-6 py-3.5 rounded-lg transition duration-200 shadow-md flex items-center gap-2"
+                  className="bg-[#A2AC73] hover:bg-[#C0C895] text-[#1F2D24] font-medium px-6 py-3.5 rounded-lg transition duration-200 shadow-md flex items-center gap-2"
                 >
                   <MessageCircle className="w-5 h-5 text-emerald-400" />
                   <span>Chat on WhatsApp</span>
                 </a>
                 <a
                   href="#catalogue"
-                  className="bg-transparent hover:bg-[#EFECE3] text-[#2C4A34] font-medium px-6 py-3.5 rounded-lg border border-[#A7BAAA] transition duration-200 flex items-center gap-2"
+                  className="bg-white/10 hover:bg-white/20 text-[#F2EFE9] font-medium px-6 py-3.5 rounded-lg border border-white/40 transition duration-200 flex items-center gap-2"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>View Catalogue (303 Varieties)</span>
@@ -382,8 +392,8 @@ export default function AgroBloomersApp() {
               </div>
 
               {/* B2B Notice */}
-              <div className="p-3.5 rounded-md bg-[#EDE9DE]/70 border border-[#D9D4C7] max-w-xl text-xs text-[#526355]">
-                <strong className="text-[#203324] font-semibold">Wholesale Pricing Standard:</strong> Listed figures represent baseline reference single-unit rates. Commercial lot orders (50 to 5,000+ units) receive graded tier wholesale discounts via direct quotation.
+              <div className="p-3.5 rounded-md bg-[#F2EFE9]/12 border border-[#D8DED2]/35 max-w-xl text-xs text-[#E5E8DE]">
+                <strong className="text-[#F2EFE9] font-semibold">Wholesale Pricing Standard:</strong> Listed figures represent baseline reference single-unit rates. Commercial lot orders (50 to 5,000+ units) receive graded tier wholesale discounts via direct quotation.
               </div>
             </div>
 
@@ -610,7 +620,7 @@ src="/images/commercial-nursery-greenhouse.png"
               return (
                 <div
                   key={plant.id}
-                  className="bg-white rounded-xl border border-[#E1DDD0] hover:border-[#2C4A34]/50 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between overflow-hidden"
+                  className="bg-[#EDEAE1] rounded-xl border border-[#D4D0C4] hover:border-[#2F4A3A]/50 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between overflow-hidden"
                 >
                   <div>
                     {/* Plant Card Header Image / Placeholder */}
@@ -624,7 +634,7 @@ src="/images/commercial-nursery-greenhouse.png"
                     {/* Metadata Content */}
                     <div className="p-3 space-y-2.5">
                       <div className="min-h-[58px]">
-                        <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-[#6B806D] mb-1">
+                        <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-[#80866E] mb-1">
                           Plant Name
                         </p>
                         <h3 className="font-serif font-bold text-lg text-[#14291B] leading-tight">
@@ -659,7 +669,7 @@ src="/images/commercial-nursery-greenhouse.png"
                         </div>
                         <div className="pl-3">
                           <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Wholesale Tier</span>
-                          <span className="mt-1 inline-flex text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-1 rounded border border-emerald-200">
+                          <span className="mt-1 inline-flex text-xs font-bold text-[#1F2D24] bg-[#A2AC73]/45 px-2 py-1 rounded border border-[#80866E]">
                             10+ units
                           </span>
                         </div>
@@ -682,7 +692,7 @@ src="/images/commercial-nursery-greenhouse.png"
 
                     <button
                       onClick={() => openSingleWhatsApp(plant.name, plant.price)}
-                      className="text-xs font-semibold py-2 px-2 rounded-lg bg-[#25D366]/10 text-[#0f7a36] hover:bg-[#25D366] hover:text-white transition flex items-center justify-center gap-1.5"
+                      className="text-xs font-semibold py-2 px-2 rounded-lg bg-[#2F4A3A]/10 text-[#2F4A3A] hover:bg-[#2F4A3A] hover:text-white transition flex items-center justify-center gap-1.5"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>WhatsApp</span>
@@ -813,9 +823,18 @@ src="/images/commercial-nursery-greenhouse.png"
       <footer className="bg-[#14261A] text-[#BACDBF] text-xs py-12 border-t border-[#263D2D]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[#233829]">
-            <div className="space-y-3">
-              <div className="font-serif text-lg text-white font-bold tracking-wide">
-                AGRO BLOOMERS CO.
+<div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex size-11 items-center justify-center overflow-hidden rounded-lg bg-[#1F2D24]">
+                  <img
+                    src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/agroicon-BxEm923xTkohFr9RDlj8ZKQ1wuvlES.png"
+                    alt="Agro Bloomers mark"
+                    className="size-8 object-contain"
+                  />
+                </div>
+                <div className="font-serif text-lg text-white font-bold tracking-wide">
+                  AGRO BLOOMERS CO.
+                </div>
               </div>
               <p className="text-[#8FA795] leading-relaxed">
                 Wholesale commercial nursery supplying verified high-yielding grafted mother fruit varieties across India.
@@ -863,7 +882,7 @@ src="/images/commercial-nursery-greenhouse.png"
           href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20want%20to%20inquire%20about%20fruit%20plants%20bulk%20wholesale%20rates."
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white px-4 py-3 rounded-full shadow-2xl transition duration-300 hover:scale-105 group font-medium"
+          className="flex items-center gap-2.5 bg-[#2F4A3A] hover:bg-[#1F2D24] text-white px-4 py-3 rounded-full shadow-2xl transition duration-300 hover:scale-105 group font-medium"
           aria-label="Direct WhatsApp Order Desk"
         >
           <MessageCircle className="w-6 h-6 fill-current" />
@@ -874,7 +893,7 @@ src="/images/commercial-nursery-greenhouse.png"
       {/* ---------------- SLIDE-OVER INQUIRY DRAWER ---------------- */}
       {isDrawerOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex justify-end">
-          <div className="w-full max-w-md bg-[#FAF9F5] h-full shadow-2xl flex flex-col border-l border-[#DCD6C7] animate-in slide-in-from-right duration-200">
+          <div className="w-full max-w-md bg-[#F2EFE9] h-full shadow-2xl flex flex-col border-l border-[#D4D0C4] animate-in slide-in-from-right duration-200">
             {/* Drawer Header */}
             <div className="p-4 bg-[#213827] text-white flex items-center justify-between">
               <div>
@@ -940,7 +959,7 @@ src="/images/commercial-nursery-greenhouse.png"
                 </div>
                 <button
                   onClick={openBulkInquiryWhatsApp}
-                  className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-[#25D366]/20"
+                  className="w-full bg-[#2F4A3A] hover:bg-[#1F2D24] text-white py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-[#2F4A3A]/20"
                 >
                   <MessageCircle className="w-5 h-5 fill-current" />
                   <span>Send Indent via WhatsApp</span>
