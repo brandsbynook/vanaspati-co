@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { 
   MessageCircle, 
   Search, 
@@ -157,9 +157,71 @@ const RAW_PLANTS_DATA = [
   { id: "black_pepper", name: "Panniyur Black Pepper Vine", botanical: "Piper nigrum", category: "Spices", price: 250, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Rooted Cutting" }
 ];
 
-export default function AgroBloomersApp() {
+const CATEGORY_IMAGE_QUERIES: Record<string, string> = {
+  Mango: "mango tree",
+  Guava: "guava tree",
+  Apple: "apple tree",
+  Banana: "banana tree",
+  Coconut: "coconut palm",
+  "Citrus & Lime": "citrus tree",
+  "Tropical Exotics": "tropical fruit tree",
+  "Rare & Unique": "rare fruit plant",
+  Spices: "spice plant"
+};
+
+const PLANTS_DATA = RAW_PLANTS_DATA.map((plant) => ({
+  ...plant,
+  image: `https://source.unsplash.com/600x400/?${encodeURIComponent(CATEGORY_IMAGE_QUERIES[plant.category] || "fruit tree")}`
+}));
+
+function PlantCardImage({ src, alt }: { src?: string; alt: string }) {
+  const [hasError, setHasError] = useState(!src);
+
+  if (hasError) {
+    return (
+      <div
+        role="img"
+        aria-label={`${alt} image unavailable`}
+        className="flex h-full w-full items-center justify-center bg-[#A2AC73]"
+      >
+        <div className="flex size-16 items-center justify-center rounded-full border border-[#B6CDB8] bg-[#F3F7F1] text-[#2C4A34] shadow-sm">
+          <Sprout className="size-8" strokeWidth={1.5} aria-hidden="true" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+      loading="lazy"
+      onError={() => setHasError(true)}
+    />
+  );
+}
+
+type InquiryPlant = (typeof PLANTS_DATA)[number] & { quantity: number };
+
+const HERO_SLIDES = [
+  { src: "/images/hero-commercial-orchard.png", label: "Commercial Orchard Supply", caption: "Verified varieties for high-yield farm planning" },
+  { src: "/images/hero-nursery-house.png", label: "Field-Ready Stock", caption: "High-survival mother scion wood & clonal rootstocks" },
+  { src: "/images/hero-nursery-truck.png", label: "Pan-India Dispatch", caption: "Root-protected plants loaded for safe lorry transit" },
+];
+
+export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalogue?: boolean }) {
+  const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveHeroSlide((slide) => (slide + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   // --- INQUIRY DRAWER STATE ---
-  const [inquiryList, setInquiryList] = useState([]);
+  const [inquiryList, setInquiryList] = useState<InquiryPlant[]>([]);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // --- FILTERS STATE ---
@@ -171,11 +233,11 @@ export default function AgroBloomersApp() {
   const [plantTypeFilter, setPlantTypeFilter] = useState("All");
 
   // --- FILE UPLOAD STATE ---
-  const [uploadedFile, setUploadedFile] = useState(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
 
   // --- DYNAMIC FILTERED PLANTS ---
   const filteredPlants = useMemo(() => {
-    return RAW_PLANTS_DATA.filter(plant => {
+    return PLANTS_DATA.filter(plant => {
       const matchesSearch = plant.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                             plant.botanical.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = categoryFilter === "All" || plant.category === categoryFilter;
@@ -189,7 +251,7 @@ export default function AgroBloomersApp() {
   }, [searchQuery, categoryFilter, climateFilter, purposeFilter, landSizeFilter, plantTypeFilter]);
 
   // --- WHATSAPP GENERATOR ---
-  const openSingleWhatsApp = (plantName, basePrice) => {
+  const openSingleWhatsApp = (plantName: string, basePrice: number) => {
     const text = encodeURIComponent(
       `Hello Agro Bloomers Co., I am inquiring about wholesale rates for: *${plantName}* (Base: ₹${basePrice}/unit). Please share your commercial tier discounts and lorry dispatch schedule.`
     );
@@ -198,21 +260,30 @@ export default function AgroBloomersApp() {
 
   const openBulkInquiryWhatsApp = () => {
     if (inquiryList.length === 0) return;
-    const itemsList = inquiryList.map((p, idx) => `${idx + 1}. ${p.name} (₹${p.price} base)`).join('\n');
+    const itemsList = inquiryList.map((p, idx) => `${idx + 1}. ${p.name} — Quantity: ${p.quantity || 1} (₹${p.price} base)`).join('\n');
     const text = encodeURIComponent(
       `Hello Agro Bloomers Co.,\n\nI am planning a plantation/bulk order and require wholesale rates for the following selected varieties:\n\n${itemsList}\n\nPlease share availability, bulk slab rates, and transit timeline.`
     );
     window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
   };
 
-  const toggleAddToInquiry = (plant) => {
+  const toggleAddToInquiry = (plant: (typeof PLANTS_DATA)[number]) => {
     if (inquiryList.some(item => item.id === plant.id)) {
       setInquiryList(inquiryList.filter(item => item.id !== plant.id));
     } else {
-      setInquiryList([...inquiryList, plant]);
+      setInquiryList([...inquiryList, { ...plant, quantity: 1 }]);
       setIsDrawerOpen(true);
     }
   };
+
+  const updateInquiryQuantity = (plantId: string | number, quantity: string) => {
+    const nextQuantity = Math.max(1, Number.parseInt(quantity, 10) || 1);
+    setInquiryList((items) => items.map((item) => (
+      String(item.id) === String(plantId) ? { ...item, quantity: nextQuantity } : item
+    )));
+  };
+
+  const displayedPlants = fullCatalogue ? filteredPlants : PLANTS_DATA.filter((plant) => plant.featured).slice(0, 8);
 
   const clearAllFilters = () => {
     setSearchQuery("");
@@ -224,7 +295,7 @@ export default function AgroBloomersApp() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FBFBEE]/40 text-[#1F2F23] font-sans antialiased selection:bg-[#2C4A34] selection:text-white">
+    <div className="min-h-screen bg-[#F2EFE9] text-[#1F2D24] font-sans antialiased selection:bg-[#2F4A3A] selection:text-white">
       {/* ---------------- TOP NOTIFICATION BAR ---------------- */}
       <div className="bg-[#1C3323] text-[#D8E6D9] text-xs py-2 px-4 border-b border-[#2C4A34]/40 font-medium">
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
@@ -244,17 +315,17 @@ export default function AgroBloomersApp() {
       {/* ---------------- NAVIGATION ---------------- */}
       <header className="sticky top-0 z-40 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#E3E0D6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-[#2C4A34] rounded-lg flex items-center justify-center text-[#F5F7F4] shadow-sm">
-              <Sprout className="w-6 h-6" />
+<div className="flex items-center gap-3.5">
+            <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#1F2D24] shadow-sm">
+              <img
+                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/agroicon-BxEm923xTkohFr9RDlj8ZKQ1wuvlES.png"
+                alt="Agro Bloomers mark"
+                className="size-11 object-contain"
+              />
             </div>
-            <div>
-              <span className="font-serif text-2xl font-bold tracking-tight text-[#16271C] block leading-none">
-                AGRO BLOOMERS CO.
-              </span>
-              <span className="text-[10px] tracking-widest uppercase font-semibold text-[#5A7360] mt-1 block">
-                Grower Hub & Nursery Estate
-              </span>
+            <div className="flex flex-col justify-center">
+              <span className="block font-serif text-xl font-bold leading-none tracking-tight text-[#16271C] sm:text-2xl">AGRO BLOOMERS CO.</span>
+              <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5A7360] sm:text-[10px]">Grower Hub & Nursery Estate</span>
             </div>
           </div>
 
@@ -283,7 +354,7 @@ export default function AgroBloomersApp() {
               href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20am%20looking%20for%20commercial%20fruit%20plants%20bulk%20supply."
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition shadow-sm shadow-[#25D366]/20"
+              className="inline-flex items-center gap-2 bg-[#2F4A3A] hover:bg-[#1F2D24] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition shadow-sm shadow-[#2F4A3A]/20"
             >
               <MessageCircle className="w-4 h-4 fill-current" />
               <span>Direct WhatsApp</span>
@@ -293,73 +364,44 @@ export default function AgroBloomersApp() {
       </header>
 
       {/* ---------------- HERO SECTION ---------------- */}
-      <section className="relative pt-16 pb-20 overflow-hidden bg-gradient-to-b from-[#FAF9F5] via-[#F4F3EB] to-[#FAF9F5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#E5ECE5] text-[#2C4A34] text-xs font-semibold uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-[#2C4A34]" />
-                Direct-To-Farm Wholesale Propagation
-              </div>
-
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-[#142318] leading-[1.15] font-semibold tracking-tight">
-                India&apos;s Premium Wholesale Nursery for Grafted Fruit Plants.
-              </h1>
-
-              <p className="text-lg text-[#4E6152] max-w-2xl leading-relaxed">
-                Direct from master growers. 300+ rare and commercial varieties engineered for maximum yield, high orchard viability, and elite architectural landscaping.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <a
-                  href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20please%20send%20current%20wholesale%20lorry-load%20rate%20sheet."
-                  target="_blank"
-                  rel="noreferrer"
-                  className="bg-[#2C4A34] hover:bg-[#1D3323] text-white font-medium px-6 py-3.5 rounded-lg transition duration-200 shadow-md flex items-center gap-2"
-                >
-                  <MessageCircle className="w-5 h-5 text-emerald-400" />
-                  <span>Chat on WhatsApp</span>
-                </a>
-                <a
-                  href="#catalogue"
-                  className="bg-transparent hover:bg-[#EFECE3] text-[#2C4A34] font-medium px-6 py-3.5 rounded-lg border border-[#A7BAAA] transition duration-200 flex items-center gap-2"
-                >
-                  <BookOpen className="w-4 h-4" />
-                  <span>View Catalogue (303 Varieties)</span>
-                </a>
-              </div>
-
-              {/* B2B Notice */}
-              <div className="p-3.5 rounded-md bg-[#EDE9DE]/70 border border-[#D9D4C7] max-w-xl text-xs text-[#526355]">
-                <strong className="text-[#203324] font-semibold">Wholesale Pricing Standard:</strong> Listed figures represent baseline reference single-unit rates. Commercial lot orders (50 to 5,000+ units) receive graded tier wholesale discounts via direct quotation.
-              </div>
+      <section className="relative min-h-[620px] overflow-hidden bg-[#1F2D24] text-[#F2EFE9]">
+        {HERO_SLIDES.map((slide, index) => (
+          <img
+            key={slide.src}
+            src={slide.src}
+            alt={slide.caption}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${index === activeHeroSlide ? "opacity-100" : "opacity-0"}`}
+            aria-hidden={index !== activeHeroSlide}
+          />
+        ))}
+        <div className="absolute inset-0 bg-[#1F2D24]/75" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#14261A]/95 via-[#1F2D24]/75 to-[#1F2D24]/35" aria-hidden="true" />
+        <div className="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-4 py-20 sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#E5ECE5] px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#2C4A34]">
+              <Sparkles className="h-3.5 w-3.5" /> Direct-To-Farm Wholesale Propagation
             </div>
-
-            <div className="lg:col-span-5">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
-                <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/4.8]">
-                  <img
-                    src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1000&q=80"
-                    alt="Agro Bloomers Commercial Fruit Tree Nursery"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent flex flex-col justify-end p-6 text-white">
-                    <span className="text-xs uppercase tracking-widest text-emerald-300 font-bold">Field-Ready Stock</span>
-                    <p className="font-serif text-xl font-medium mt-1">High-survival mother scion wood & clonal rootstocks</p>
-                  </div>
-                </div>
-
-                {/* Floating badge */}
-                <div className="absolute -bottom-5 -left-5 bg-white p-4 rounded-xl shadow-lg border border-[#E3E0D6] hidden sm:flex items-center gap-3">
-                  <div className="bg-[#EEF3EF] p-2.5 rounded-lg text-[#2C4A34]">
-                    <Layers className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-gray-500 font-medium">Pan-India Freight</div>
-                    <div className="text-sm font-bold text-[#142318]">Safe Lorry Transit</div>
-                  </div>
-                </div>
-              </div>
+            <h1 className="font-serif text-4xl font-semibold leading-[1.15] tracking-tight text-[#F2EFE9] sm:text-5xl lg:text-6xl">
+              India&apos;s Premium Wholesale Nursery for Grafted Fruit Plants.
+            </h1>
+            <p className="max-w-2xl text-lg leading-relaxed text-[#D8DED2]">
+              Direct from master growers. 300+ rare and commercial varieties engineered for maximum yield, high orchard viability, and elite architectural landscaping.
+            </p>
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <a href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20please%20send%20current%20wholesale%20lorry-load%20rate%20sheet." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
+                <MessageCircle className="h-5 w-5" /> <span>Chat on WhatsApp</span>
+              </a>
+              <a href="#catalogue" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
+                <BookOpen className="h-4 w-4" /> <span>View Catalogue (303 Varieties)</span>
+              </a>
+            </div>
+            <div className="max-w-xl rounded-md border border-[#D8DED2]/35 bg-[#F2EFE9]/12 p-3.5 text-xs text-[#E5E8DE]">
+              <strong className="font-semibold text-[#F2EFE9]">Wholesale Pricing Standard:</strong> Listed figures represent baseline reference single-unit rates. Commercial lot orders receive graded tier wholesale discounts via direct quotation.
+            </div>
+            <div className="flex items-center gap-2 pt-2" aria-label="Hero slides">
+              {HERO_SLIDES.map((slide, index) => (
+                <button key={slide.src} type="button" onClick={() => setActiveHeroSlide(index)} aria-label={`Show ${slide.label}`} className={`h-1.5 rounded-full transition-all ${index === activeHeroSlide ? "w-10 bg-white" : "w-5 bg-white/40 hover:bg-white/70"}`} />
+              ))}
             </div>
           </div>
         </div>
@@ -416,18 +458,18 @@ export default function AgroBloomersApp() {
       <section id="catalogue" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-[#E0DCCF] gap-4">
           <div>
-            <span className="text-xs uppercase font-bold tracking-widest text-[#536E59]">Commercial Nursery Portfolio</span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-[#182B1E] font-semibold mt-1">
-              Select Cultivars for Quote
+<span className="text-xs uppercase font-bold tracking-widest text-[#536E59]">{fullCatalogue ? "Commercial Nursery Portfolio" : "Curated Commercial Selection"}</span>
+            <h2 className="font-serif text-3xl font-semibold text-[#182B1E] sm:text-4xl">
+              {fullCatalogue ? "Select Cultivars for Quote" : "Featured Best Sellers"}
             </h2>
           </div>
-          <div className="text-sm text-[#5C7060] font-medium">
-            Showing <span className="font-bold text-[#182B1E]">{filteredPlants.length}</span> verified plant lines
+          <div className="text-sm font-medium text-[#5C7060]">
+            {fullCatalogue ? <>Showing <span className="font-bold text-[#182B1E]">{filteredPlants.length}</span> verified plant lines</> : "8 high-demand varieties for commercial buyers"}
           </div>
         </div>
 
         {/* SEARCH & FILTER CONTROLS */}
-        <div className="bg-[#FAF9F5] p-5 rounded-xl border border-[#DED9CB] shadow-sm mb-10 space-y-4">
+        {fullCatalogue && <div className="bg-[#FAF9F5] p-5 rounded-xl border border-[#DED9CB] shadow-sm mb-10 space-y-4">
           {/* Top Search Bar */}
           <div className="relative">
             <Search className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -535,10 +577,10 @@ export default function AgroBloomersApp() {
               </button>
             </div>
           )}
-        </div>
+        </div>}
 
         {/* PRODUCT GRID */}
-        {filteredPlants.length === 0 ? (
+        {displayedPlants.length === 0 ? (
           <div className="text-center py-16 bg-white rounded-xl border border-dashed border-gray-300">
             <Sprout className="w-12 h-12 text-gray-400 mx-auto mb-3" />
             <h3 className="text-base font-semibold text-gray-700">No plant varieties match your filter criteria</h3>
@@ -551,36 +593,34 @@ export default function AgroBloomersApp() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredPlants.map((plant) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {displayedPlants.map((plant) => {
               const isInList = inquiryList.some(item => item.id === plant.id);
 
               return (
                 <div
                   key={plant.id}
-                  className="bg-white rounded-xl border border-[#E1DDD0] hover:border-[#2C4A34]/50 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between overflow-hidden"
+                  className="bg-[#EDEAE1] rounded-xl border border-[#D4D0C4] hover:border-[#2F4A3A]/50 shadow-sm hover:shadow-md transition duration-200 flex flex-col justify-between overflow-hidden"
                 >
                   <div>
                     {/* Plant Card Header Image / Placeholder */}
-                    <div className="relative aspect-[16/10] bg-[#ECE9DF] overflow-hidden">
-                      <img
-                        src={plant.image || "https://images.unsplash.com/photo-1592150621744-aca64f48394a?auto=format&fit=crop&w=600&q=80"}
-                        alt={plant.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                        loading="lazy"
-                      />
+                    <div className="relative aspect-[16/8.5] bg-[#ECE9DF] overflow-hidden">
+                      <PlantCardImage src={plant.image} alt={plant.name} />
                       <span className="absolute top-2.5 left-2.5 bg-[#FAF9F5]/90 backdrop-blur-sm text-[#243B2B] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
                         {plant.category}
                       </span>
                     </div>
 
                     {/* Metadata Content */}
-                    <div className="p-4 space-y-2">
-                      <div className="min-h-[46px]">
-                        <h3 className="font-serif font-bold text-base text-[#182B1E] leading-snug">
+                    <div className="p-3 space-y-2.5">
+                      <div className="min-h-[58px]">
+                        <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-[#80866E] mb-1">
+                          Plant Name
+                        </p>
+                        <h3 className="font-serif font-bold text-lg text-[#14291B] leading-tight">
                           {plant.name}
                         </h3>
-                        <p className="text-[11px] font-mono italic text-[#637867] truncate mt-0.5">
+                        <p className="text-xs font-mono italic text-[#536E59] truncate mt-1" title={plant.botanical}>
                           {plant.botanical}
                         </p>
                       </div>
@@ -598,24 +638,27 @@ export default function AgroBloomersApp() {
                         </span>
                       </div>
 
-                      {/* Price Section */}
-                      <div className="pt-3 border-t border-[#EDE8DC] flex items-baseline justify-between">
-                        <div>
-                          <span className="text-[10px] uppercase font-bold text-[#768C7A] block">Starting from</span>
-                          <span className="font-serif text-lg font-bold text-[#1F3625]">
-                            ₹{plant.price}
-                          </span>
-                          <span className="text-[11px] text-[#768C7A]"> / unit</span>
+                      {/* B2B pricing */}
+                      <div className="pt-3 border-t border-[#EDE8DC] grid grid-cols-2 divide-x divide-[#EDE8DC]">
+                        <div className="pr-3">
+                          <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Base Rate</span>
+                          <div className="mt-1 flex items-baseline gap-1">
+                            <span className="font-serif text-xl font-bold text-[#1F3625]">₹{plant.price}</span>
+                            <span className="text-[10px] text-[#768C7A]">/ unit</span>
+                          </div>
                         </div>
-                        <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          Bulk Tier Avail.
-                        </span>
+                        <div className="pl-3">
+                          <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Wholesale Tier</span>
+                          <span className="mt-1 inline-flex text-xs font-bold text-[#1F2D24] bg-[#A2AC73]/45 px-2 py-1 rounded border border-[#80866E]">
+                            10+ units
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="p-4 pt-0 grid grid-cols-2 gap-2 mt-2">
+                  <div className="p-3 pt-0 grid grid-cols-2 gap-2 mt-1">
                     <button
                       onClick={() => toggleAddToInquiry(plant)}
                       className={`text-xs font-semibold py-2 px-2 rounded-lg border transition text-center ${
@@ -629,7 +672,7 @@ export default function AgroBloomersApp() {
 
                     <button
                       onClick={() => openSingleWhatsApp(plant.name, plant.price)}
-                      className="text-xs font-semibold py-2 px-2 rounded-lg bg-[#25D366]/10 text-[#0f7a36] hover:bg-[#25D366] hover:text-white transition flex items-center justify-center gap-1.5"
+                      className="text-xs font-semibold py-2 px-2 rounded-lg bg-[#2F4A3A]/10 text-[#2F4A3A] hover:bg-[#2F4A3A] hover:text-white transition flex items-center justify-center gap-1.5"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>WhatsApp</span>
@@ -638,6 +681,15 @@ export default function AgroBloomersApp() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {!fullCatalogue && (
+          <div className="mt-10 flex justify-center">
+            <a href="/catalogue" className="inline-flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#14261A]">
+              View Full Commercial Catalogue (303 Varieties)
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
           </div>
         )}
       </section>
@@ -714,7 +766,7 @@ export default function AgroBloomersApp() {
                   type="file"
                   className="hidden"
                   accept=".pdf,.xlsx,.xls,.csv,.doc,.docx"
-                  onChange={(e) => setUploadedFile(e.target.files[0])}
+                  onChange={(e) => setUploadedFile(e.target.files?.[0] ?? null)}
                 />
                 <UploadCloud className="w-10 h-10 text-emerald-300 mx-auto mb-2" />
                 <h4 className="text-sm font-semibold text-white">
@@ -760,9 +812,18 @@ export default function AgroBloomersApp() {
       <footer className="bg-[#14261A] text-[#BACDBF] text-xs py-12 border-t border-[#263D2D]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[#233829]">
-            <div className="space-y-3">
-              <div className="font-serif text-lg text-white font-bold tracking-wide">
-                AGRO BLOOMERS CO.
+<div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <div className="flex size-11 items-center justify-center overflow-hidden rounded-lg bg-[#1F2D24]">
+                  <img
+                    src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/agroicon-BxEm923xTkohFr9RDlj8ZKQ1wuvlES.png"
+                    alt="Agro Bloomers mark"
+                    className="size-8 object-contain"
+                  />
+                </div>
+                <div className="font-serif text-lg text-white font-bold tracking-wide">
+                  AGRO BLOOMERS CO.
+                </div>
               </div>
               <p className="text-[#8FA795] leading-relaxed">
                 Wholesale commercial nursery supplying verified high-yielding grafted mother fruit varieties across India.
@@ -810,7 +871,7 @@ export default function AgroBloomersApp() {
           href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20want%20to%20inquire%20about%20fruit%20plants%20bulk%20wholesale%20rates."
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20ba59] text-white px-4 py-3 rounded-full shadow-2xl transition duration-300 hover:scale-105 group font-medium"
+          className="flex items-center gap-2.5 bg-[#2F4A3A] hover:bg-[#1F2D24] text-white px-4 py-3 rounded-full shadow-2xl transition duration-300 hover:scale-105 group font-medium"
           aria-label="Direct WhatsApp Order Desk"
         >
           <MessageCircle className="w-6 h-6 fill-current" />
@@ -821,7 +882,7 @@ export default function AgroBloomersApp() {
       {/* ---------------- SLIDE-OVER INQUIRY DRAWER ---------------- */}
       {isDrawerOpen && (
         <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex justify-end">
-          <div className="w-full max-w-md bg-[#FAF9F5] h-full shadow-2xl flex flex-col border-l border-[#DCD6C7] animate-in slide-in-from-right duration-200">
+          <div className="w-full max-w-md bg-[#F2EFE9] h-full shadow-2xl flex flex-col border-l border-[#D4D0C4] animate-in slide-in-from-right duration-200">
             {/* Drawer Header */}
             <div className="p-4 bg-[#213827] text-white flex items-center justify-between">
               <div>
@@ -853,11 +914,24 @@ export default function AgroBloomersApp() {
                       <div className="text-xs font-bold text-[#2C4A34] mt-1">
                         Base: ₹{item.price} / unit
                       </div>
+                      <label className="flex items-center gap-2 mt-2 text-[11px] font-semibold text-[#526355]">
+                        Quantity
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          value={item.quantity || 1}
+                          onChange={(event) => updateInquiryQuantity(item.id, event.target.value)}
+                          className="w-20 rounded-md border border-[#CFC8B8] bg-[#FAF9F5] px-2 py-1 text-sm text-[#1C3122] outline-none focus:border-[#2C4A34] focus:ring-2 focus:ring-[#2C4A34]/20"
+                          aria-label={`Quantity for ${item.name}`}
+                        />
+                      </label>
                     </div>
                     <button
                       onClick={() => toggleAddToInquiry(item)}
-                      className="text-gray-400 hover:text-red-600 p-1.5 transition"
-                      title="Remove item"
+                      className="text-gray-400 hover:text-red-600 p-1.5 transition self-start"
+                      title={`Remove ${item.name}`}
+                      aria-label={`Remove ${item.name}`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -874,10 +948,10 @@ export default function AgroBloomersApp() {
                 </div>
                 <button
                   onClick={openBulkInquiryWhatsApp}
-                  className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-[#25D366]/20"
+                  className="w-full bg-[#2F4A3A] hover:bg-[#1F2D24] text-white py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-[#2F4A3A]/20"
                 >
                   <MessageCircle className="w-5 h-5 fill-current" />
-                  <span>Request Bulk Quote on WhatsApp</span>
+                  <span>Send Indent via WhatsApp</span>
                 </button>
               </div>
             )}
