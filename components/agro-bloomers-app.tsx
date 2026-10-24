@@ -826,9 +826,13 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       </section>
 
       {/* ---------------- BULK SUPPLY BANNER ---------------- */}
-      <section className="px-4 pb-20 pt-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#1C3323] px-6 py-12 text-[#F2EFE9] shadow-xl sm:px-10 sm:py-14 lg:px-16 lg:py-16">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+  <section className="pb-20 pt-4">
+  <div
+  className="relative isolate overflow-hidden px-6 py-14 text-[#F2EFE9] sm:px-10 sm:py-16 lg:px-16 lg:py-20"
+  style={{ backgroundImage: "url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=2200&q=85')", backgroundPosition: "center", backgroundSize: "cover" }}
+  >
+  <div className="absolute inset-0 -z-10 bg-[#102519]/80" aria-hidden="true" />
+  <div className="relative mx-auto flex max-w-7xl flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
             <div className="max-w-3xl">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#A5B8A9]">Built for scale</span>
               <h2 className="mt-3 max-w-2xl font-serif text-3xl font-semibold leading-tight text-[#F7F4EC] sm:text-4xl">
