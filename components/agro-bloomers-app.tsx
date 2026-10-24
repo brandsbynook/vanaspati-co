@@ -157,6 +157,23 @@ const RAW_PLANTS_DATA = [
   { id: "black_pepper", name: "Panniyur Black Pepper Vine", botanical: "Piper nigrum", category: "Spices", price: 250, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Rooted Cutting" }
 ];
 
+const CATEGORY_IMAGE_QUERIES: Record<string, string> = {
+  Mango: "mango tree",
+  Guava: "guava tree",
+  Apple: "apple tree",
+  Banana: "banana tree",
+  Coconut: "coconut palm",
+  "Citrus & Lime": "citrus tree",
+  "Tropical Exotics": "tropical fruit tree",
+  "Rare & Unique": "rare fruit plant",
+  Spices: "spice plant"
+};
+
+const PLANTS_DATA = RAW_PLANTS_DATA.map((plant) => ({
+  ...plant,
+  image: `https://source.unsplash.com/600x400/?${encodeURIComponent(CATEGORY_IMAGE_QUERIES[plant.category] || "fruit tree")}`
+}));
+
 export default function AgroBloomersApp() {
   // --- INQUIRY DRAWER STATE ---
   const [inquiryList, setInquiryList] = useState([]);
@@ -175,7 +192,7 @@ export default function AgroBloomersApp() {
 
   // --- DYNAMIC FILTERED PLANTS ---
   const filteredPlants = useMemo(() => {
-    return RAW_PLANTS_DATA.filter(plant => {
+    return PLANTS_DATA.filter(plant => {
       const matchesSearch = plant.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                             plant.botanical.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesCategory = categoryFilter === "All" || plant.category === categoryFilter;
