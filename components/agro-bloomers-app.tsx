@@ -22,7 +22,21 @@ import {
 } from 'lucide-react';
 
 // --- DATA SOURCE: COMBINING JSON & PDF CATALOG ENTRIES ---
-const RAW_PLANTS_DATA = [
+type PlantRecord = {
+  id: string;
+  name: string;
+  botanical: string;
+  category: string;
+  price: number;
+  climate: string;
+  purpose: string;
+  landSize: string;
+  plantType: string;
+  featured?: boolean;
+  image?: string;
+};
+
+const RAW_PLANTS_DATA: PlantRecord[] = [
   // Curated Featured from JSON with Rich Botanical Data
   {
     id: "miyazaki_mango",
@@ -154,7 +168,59 @@ const RAW_PLANTS_DATA = [
   { id: "thai_grafted_sweet_tamarind", name: "Thai Grafted Sweet Tamarind", botanical: "Tamarindus indica", category: "Tropical Exotics", price: 340, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Grafted (2-3ft)" },
   { id: "ceylon_orange_coconut", name: "Coconut Ceylon Orange King Dwarf", botanical: "Cocos nucifera 'King'", category: "Coconut", price: 1180, climate: "Tropical", purpose: "Landscape", landSize: "Medium (1-5 acres)", plantType: "Mother Seedling (3ft+)" },
   { id: "clove_plant", name: "Zanzibar Clove Plant", botanical: "Syzygium aromaticum", category: "Spices", price: 250, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Medium (1-5 acres)", plantType: "Air Layered (1-2ft)" },
-  { id: "black_pepper", name: "Panniyur Black Pepper Vine", botanical: "Piper nigrum", category: "Spices", price: 250, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Rooted Cutting" }
+  { id: "black_pepper", name: "Panniyur Black Pepper Vine", botanical: "Piper nigrum", category: "Spices", price: 250, climate: "Tropical", purpose: "Commercial Orchard", landSize: "Commercial (>5 acres)", plantType: "Rooted Cutting" },
+
+  // Expanded commercial catalogue lines for the full nursery grid
+  ...[
+    ["dashehari_mango", "Dashehari Mango", "Mangifera indica 'Dashehari'", "Mango", 390, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["langra_mango", "Langra Mango", "Mangifera indica 'Langra'", "Mango", 420, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["chonsa_mango", "Chausa Mango", "Mangifera indica 'Chausa'", "Mango", 430, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["totapuri_mango", "Totapuri Mango", "Mangifera indica 'Totapuri'", "Mango", 350, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["amrapali_mango", "Amrapali Mango", "Mangifera indica 'Amrapali'", "Mango", 400, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["neelam_mango", "Neelam Mango", "Mangifera indica 'Neelam'", "Mango", 380, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["ratna_mango", "Ratna Mango", "Mangifera indica 'Ratna'", "Mango", 440, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["banganapalli_mango", "Banganapalli Mango", "Mangifera indica 'Banganapalli'", "Mango", 390, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["malgoa_mango", "Malgoa Mango", "Mangifera indica 'Malgoa'", "Mango", 450, "Tropical", "Landscape", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["sindhu_mango", "Sindhu Seedless Mango", "Mangifera indica 'Sindhu'", "Mango", 520, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["nagpur_orange", "Nagpur Mandarin Orange", "Citrus reticulata", "Citrus & Lime", 360, "Subtropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["blood_orange", "Blood Orange", "Citrus sinensis 'Moro'", "Citrus & Lime", 580, "Subtropical", "Landscape", "Small (<1 acre)", "Grafted (2-3ft)"],
+    ["valencia_orange", "Valencia Orange", "Citrus sinensis 'Valencia'", "Citrus & Lime", 420, "Subtropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["kinnow_mandarin", "Kinnow Mandarin", "Citrus nobilis", "Citrus & Lime", 320, "Subtropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["sweet_lime", "Sweet Lime Mosambi", "Citrus limetta", "Citrus & Lime", 280, "Subtropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["eureka_lemon", "Eureka Lemon", "Citrus limon 'Eureka'", "Citrus & Lime", 390, "Subtropical", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["meyer_lemon", "Meyer Lemon", "Citrus × meyeri", "Citrus & Lime", 520, "Subtropical", "Terrace/Balcony", "Small (<1 acre)", "Grafted (1-2ft)"],
+    ["kaffir_lime", "Kaffir Lime", "Citrus hystrix", "Citrus & Lime", 480, "Tropical", "Terrace/Balcony", "Small (<1 acre)", "Grafted (1-2ft)"],
+    ["allahabad_safeda", "Allahabad Safeda Guava", "Psidium guajava", "Guava", 260, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["lucknow_49_guava", "Lucknow-49 Guava", "Psidium guajava 'Lucknow-49'", "Guava", 280, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["thai_white_guava", "Thai White Guava", "Psidium guajava 'Thai White'", "Guava", 360, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["red_guava", "Red Flesh Guava", "Psidium guajava 'Red Flesh'", "Guava", 420, "Tropical", "Landscape", "Small (<1 acre)", "Grafted (2-3ft)"],
+    ["kashmir_apple", "Kashmir Delicious Apple", "Malus domestica", "Apple", 390, "Low-Chill", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["anna_apple", "Anna Low-Chill Apple", "Malus domestica 'Anna'", "Apple", 420, "Low-Chill", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["dorsett_apple", "Dorsett Golden Apple", "Malus domestica 'Dorsett Golden'", "Apple", 450, "Low-Chill", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["dragon_red", "Red Flesh Dragon Fruit", "Hylocereus polyrhizus", "Tropical Exotics", 280, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Rooted Cutting"],
+    ["dragon_yellow", "Yellow Dragon Fruit", "Selenicereus megalanthus", "Tropical Exotics", 480, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Rooted Cutting"],
+    ["dragon_white", "White Flesh Dragon Fruit", "Hylocereus undatus", "Tropical Exotics", 240, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Rooted Cutting"],
+    ["papaya_red_lady", "Red Lady Papaya", "Carica papaya 'Red Lady'", "Tropical Exotics", 180, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Seedling (2ft)"],
+    ["papaya_taiwan", "Taiwan Red Papaya", "Carica papaya", "Tropical Exotics", 220, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Seedling (2ft)"],
+    ["custard_apple", "Arka Sahan Custard Apple", "Annona squamosa", "Tropical Exotics", 380, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["ramphal", "Rama Phal", "Annona reticulata", "Tropical Exotics", 450, "Tropical", "Landscape", "Small (<1 acre)", "Grafted (2-3ft)"],
+    ["persian_mulberry", "Persian Black Mulberry", "Morus nigra", "Rare & Unique", 650, "Subtropical", "Landscape", "Small (<1 acre)", "Grafted (2-3ft)"],
+    ["white_mulberry", "White Mulberry", "Morus alba", "Rare & Unique", 380, "Subtropical", "Landscape", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["passion_fruit", "Purple Passion Fruit", "Passiflora edulis", "Tropical Exotics", 320, "Tropical", "Terrace/Balcony", "Small (<1 acre)", "Rooted Cutting"],
+    ["kiwi_fruit", "Hayward Kiwi", "Actinidia deliciosa", "Rare & Unique", 780, "Subtropical", "Landscape", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["avocado_fuerte", "Fuerte Avocado", "Persea americana 'Fuerte'", "Tropical Exotics", 650, "Subtropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["avocado_pinkerton", "Pinkerton Avocado", "Persea americana 'Pinkerton'", "Tropical Exotics", 720, "Subtropical", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["brazilian_cherry", "Brazilian Cherry Acerola", "Malpighia emarginata", "Rare & Unique", 850, "Tropical", "Landscape", "Small (<1 acre)", "Grafted (1-2ft)"],
+    ["star_fruit", "Arkin Star Fruit", "Averrhoa carambola", "Tropical Exotics", 480, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["jamun_grafted", "Grafted Black Jamun", "Syzygium cumini", "Tropical Exotics", 390, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["ber_gola", "Gola Ber", "Ziziphus mauritiana", "Tropical Exotics", 300, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Grafted (2-3ft)"],
+    ["fig_black", "Black Mission Fig", "Ficus carica", "Rare & Unique", 620, "Subtropical", "Terrace/Balcony", "Small (<1 acre)", "Grafted (1-2ft)"],
+    ["olive_arbequina", "Arbequina Olive", "Olea europaea", "Rare & Unique", 1100, "Subtropical", "Landscape", "Medium (1-5 acres)", "Grafted (2-3ft)"],
+    ["cinnamon_plant", "Ceylon Cinnamon", "Cinnamomum verum", "Spices", 260, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Seedling (2ft)"],
+    ["nutmeg_plant", "Nutmeg Plant", "Myristica fragrans", "Spices", 340, "Tropical", "Commercial Orchard", "Commercial (>5 acres)", "Seedling (2ft)"],
+    ["cardamom_plant", "Green Cardamom", "Elettaria cardamomum", "Spices", 290, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Seedling (1-2ft)"],
+    ["vanilla_cutting", "Vanilla Planifolia", "Vanilla planifolia", "Spices", 450, "Tropical", "Commercial Orchard", "Medium (1-5 acres)", "Rooted Cutting"]
+  ].map(([id, name, botanical, category, price, climate, purpose, landSize, plantType]) => ({ id: String(id), name: String(name), botanical: String(botanical), category: String(category), price: Number(price), climate: String(climate), purpose: String(purpose), landSize: String(landSize), plantType: String(plantType) })) as PlantRecord[]
 ];
 
 const CATEGORY_IMAGE_QUERIES: Record<string, string> = {
@@ -171,7 +237,7 @@ const CATEGORY_IMAGE_QUERIES: Record<string, string> = {
 
 const PLANTS_DATA = RAW_PLANTS_DATA.map((plant) => ({
   ...plant,
-  image: `https://source.unsplash.com/600x400/?${encodeURIComponent(CATEGORY_IMAGE_QUERIES[plant.category] || "fruit tree")}`
+  image: plant.image
 }));
 
 function PlantCardImage({ src, alt }: { src?: string; alt: string }) {
@@ -202,7 +268,7 @@ function PlantCardImage({ src, alt }: { src?: string; alt: string }) {
   );
 }
 
-type InquiryPlant = (typeof PLANTS_DATA)[number] & { quantity: number };
+type InquiryPlant = PlantRecord & { quantity: number };
 
 const HERO_SLIDES = [
   { src: "/images/hero-commercial-orchard.png", label: "Commercial Orchard Supply", caption: "Verified varieties for high-yield farm planning" },
@@ -287,7 +353,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
   // --- WHATSAPP GENERATOR ---
   const openSingleWhatsApp = (plantName: string, basePrice: number) => {
     const text = encodeURIComponent(
-      `Hello The Vanaspati Co., I am inquiring about wholesale rates for: *${plantName}* (Base: ₹${basePrice}/unit). Please share your commercial tier discounts and lorry dispatch schedule.`
+      `Hello The Vanaspati Co., I am interested in wholesale pricing for ${plantName}. Please share bulk rates and availability.`
     );
     window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
   };
@@ -301,7 +367,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
     window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
   };
 
-  const toggleAddToInquiry = (plant: (typeof PLANTS_DATA)[number]) => {
+  const toggleAddToInquiry = (plant: PlantRecord) => {
     if (inquiryList.some(item => item.id === plant.id)) {
       setInquiryList(inquiryList.filter(item => item.id !== plant.id));
     } else {
