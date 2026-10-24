@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Agro Bloomers Co. | Wholesale Fruit Plants',
-  description: 'India\'s premium wholesale nursery for grafted fruit plants, rare cultivars, and commercial orchard supply.',
+  title: 'The Vanaspati Co. | Wholesale Fruit Plants',
+  description: 'The Vanaspati Co. is India\'s premium wholesale nursery for grafted fruit plants, rare cultivars, and commercial orchard supply.',
   generator: 'v0.app',
   icons: {
     icon: [

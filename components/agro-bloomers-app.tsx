@@ -253,7 +253,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
   // --- WHATSAPP GENERATOR ---
   const openSingleWhatsApp = (plantName: string, basePrice: number) => {
     const text = encodeURIComponent(
-      `Hello Agro Bloomers Co., I am inquiring about wholesale rates for: *${plantName}* (Base: ₹${basePrice}/unit). Please share your commercial tier discounts and lorry dispatch schedule.`
+      `Hello The Vanaspati Co., I am inquiring about wholesale rates for: *${plantName}* (Base: ₹${basePrice}/unit). Please share your commercial tier discounts and lorry dispatch schedule.`
     );
     window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
   };
@@ -262,7 +262,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
     if (inquiryList.length === 0) return;
     const itemsList = inquiryList.map((p, idx) => `${idx + 1}. ${p.name} — Quantity: ${p.quantity || 1} (₹${p.price} base)`).join('\n');
     const text = encodeURIComponent(
-      `Hello Agro Bloomers Co.,\n\nI am planning a plantation/bulk order and require wholesale rates for the following selected varieties:\n\n${itemsList}\n\nPlease share availability, bulk slab rates, and transit timeline.`
+      `Hello The Vanaspati Co.,\n\nI am planning a plantation/bulk order and require wholesale rates for the following selected varieties:\n\n${itemsList}\n\nPlease share availability, bulk slab rates, and transit timeline.`
     );
     window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
   };
@@ -305,58 +305,40 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
           </div>
           <div className="flex items-center gap-6">
             <span>Minimum Commercial Batch: 25+ Units</span>
-            <a href="tel:+919064240211" className="hover:text-white transition flex items-center gap-1 font-mono">
-              <PhoneCall className="w-3 h-3" /> +91 90642 40211
+            <a href="tel:+919064240211" className="flex items-center gap-1 font-mono transition hover:text-white">
+              <PhoneCall className="h-3 w-3" /> +91 90642 40211
             </a>
           </div>
         </div>
       </div>
 
       {/* ---------------- NAVIGATION ---------------- */}
-      <header className="sticky top-0 z-40 bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#E3E0D6]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-<div className="flex items-center gap-3.5">
-            <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#1F2D24] shadow-sm">
-              <img
-                src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/agroicon-BxEm923xTkohFr9RDlj8ZKQ1wuvlES.png"
-                alt="Agro Bloomers mark"
-                className="size-11 object-contain"
-              />
+      <header className="sticky top-0 z-40 border-b border-[#E3E0D6] bg-[#FAF9F5]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <a href="/" className="flex items-center gap-3.5" aria-label="The Vanaspati Co. home">
+            <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">
+              <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/vanaspatiicon-NDznYe7v1n3QEO3iASTxOyP46guTH9.png" alt="The Vanaspati Co. mark" className="size-11 object-contain brightness-0 saturate-100" />
             </div>
             <div className="flex flex-col justify-center">
-              <span className="block font-serif text-xl font-bold leading-none tracking-tight text-[#16271C] sm:text-2xl">AGRO BLOOMERS CO.</span>
-              <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5A7360] sm:text-[10px]">Grower Hub & Nursery Estate</span>
+              <span className="block font-serif text-xl font-bold leading-none tracking-tight text-[#16271C] sm:text-2xl">THE VANASPATI CO.</span>
+              <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5A7360] sm:text-[10px]">Grower Hub &amp; Nursery Estate</span>
             </div>
-          </div>
+          </a>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-[#384C3D]">
-            <a href="#catalogue" className="hover:text-[#16271C] transition">300+ Varieties</a>
-            <a href="#how-it-works" className="hover:text-[#16271C] transition">Transit & Logistics</a>
-            <a href="#bulk-inquiry" className="hover:text-[#16271C] transition">Submit Indent Sheet</a>
+          <nav className="hidden items-center gap-8 text-sm font-medium text-[#384C3D] md:flex">
+            <a href="/catalogue" className="transition hover:text-[#16271C]">300+ Varieties</a>
+            <a href="#how-it-works" className="transition hover:text-[#16271C]">Transit &amp; Logistics</a>
+            <a href="#bulk-inquiry" className="transition hover:text-[#16271C]">Submit Indent Sheet</a>
           </nav>
 
           <div className="flex items-center gap-3">
-            <button 
-              onClick={() => setIsDrawerOpen(true)}
-              className="relative p-2.5 rounded-full hover:bg-[#EFECE3] border border-[#DDD9CD] text-[#2C4A34] transition flex items-center gap-2"
-              title="View Plant Inquiry Sheet"
-            >
-              <FileSpreadsheet className="w-5 h-5" />
-              <span className="hidden sm:inline text-xs font-semibold uppercase tracking-wider">Draft Indent</span>
-              {inquiryList.length > 0 && (
-                <span className="bg-[#2C4A34] text-white text-[11px] font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                  {inquiryList.length}
-                </span>
-              )}
+            <button onClick={() => setIsDrawerOpen(true)} className="relative flex items-center gap-2 rounded-full border border-[#DDD9CD] p-2.5 text-[#2C4A34] transition hover:bg-[#EFECE3]" title="View Plant Inquiry Sheet">
+              <FileSpreadsheet className="h-5 w-5" />
+              <span className="hidden text-xs font-semibold uppercase tracking-wider sm:inline">Draft Indent</span>
+              {inquiryList.length > 0 && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2C4A34] text-[11px] font-bold text-white">{inquiryList.length}</span>}
             </button>
-
-            <a
-              href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20am%20looking%20for%20commercial%20fruit%20plants%20bulk%20supply."
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 bg-[#2F4A3A] hover:bg-[#1F2D24] text-white font-medium text-sm px-4 py-2.5 rounded-lg transition shadow-sm shadow-[#2F4A3A]/20"
-            >
-              <MessageCircle className="w-4 h-4 fill-current" />
+            <a href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20am%20looking%20for%20commercial%20fruit%20plants%20bulk%20supply." target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-[#2F4A3A] px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-[#2F4A3A]/20 transition hover:bg-[#1F2D24]">
+              <MessageCircle className="h-4 w-4 fill-current" />
               <span>Direct WhatsApp</span>
             </a>
           </div>
@@ -391,7 +373,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               <a href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20please%20send%20current%20wholesale%20lorry-load%20rate%20sheet." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
                 <MessageCircle className="h-5 w-5" /> <span>Chat on WhatsApp</span>
               </a>
-              <a href="#catalogue" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
+              <a href="/catalogue" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
                 <BookOpen className="h-4 w-4" /> <span>View Catalogue (303 Varieties)</span>
               </a>
             </div>
@@ -813,18 +795,18 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[#233829]">
 <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center overflow-hidden rounded-lg bg-[#1F2D24]">
+              <a href="/" className="flex items-center gap-3" aria-label="The Vanaspati Co. home">
+                <div className="flex size-11 items-center justify-center overflow-hidden rounded-lg">
                   <img
-                    src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/agroicon-BxEm923xTkohFr9RDlj8ZKQ1wuvlES.png"
-                    alt="Agro Bloomers mark"
+                    src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/vanaspatiicon-NDznYe7v1n3QEO3iASTxOyP46guTH9.png"
+                    alt="The Vanaspati Co. mark"
                     className="size-8 object-contain"
                   />
                 </div>
                 <div className="font-serif text-lg text-white font-bold tracking-wide">
-                  AGRO BLOOMERS CO.
+                  THE VANASPATI CO.
                 </div>
-              </div>
+              </a>
               <p className="text-[#8FA795] leading-relaxed">
                 Wholesale commercial nursery supplying verified high-yielding grafted mother fruit varieties across India.
               </p>
@@ -832,21 +814,21 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
             <div>
               <h5 className="font-bold text-white uppercase tracking-wider mb-3">Key Cultivar Lines</h5>
-              <ul className="space-y-2 text-[#8FA795]">
-                <li>Miyazaki & All-Time Mangoes</li>
-                <li>VNR Bihi & Taiwan Pink Guava</li>
-                <li>Kagzi Lime & Australian Caviar Lime</li>
-                <li>Low-Chill Hariman 99 Apples</li>
+<ul className="space-y-2 text-[#8FA795]">
+                <li><a href="/catalogue" className="transition hover:text-white">Miyazaki &amp; All-Time Mangoes</a></li>
+                <li><a href="/catalogue" className="transition hover:text-white">VNR Bihi &amp; Taiwan Pink Guava</a></li>
+                <li><a href="/catalogue" className="transition hover:text-white">Kagzi Lime &amp; Australian Caviar Lime</a></li>
+                <li><a href="/catalogue" className="transition hover:text-white">Low-Chill Hariman 99 Apples</a></li>
               </ul>
             </div>
 
             <div>
               <h5 className="font-bold text-white uppercase tracking-wider mb-3">Logistics & Supply</h5>
-              <ul className="space-y-2 text-[#8FA795]">
-                <li>Direct Farm Truckload Dispatch</li>
-                <li>Commercial Orchard Layout Planning</li>
-                <li>Mother Scion True-to-Type Guarantee</li>
-                <li>Safe Transit Root Protection</li>
+<ul className="space-y-2 text-[#8FA795]">
+                <li><a href="#how-it-works" className="transition hover:text-white">Direct Farm Truckload Dispatch</a></li>
+                <li><a href="#how-it-works" className="transition hover:text-white">Commercial Orchard Layout Planning</a></li>
+                <li><a href="#bulk-inquiry" className="transition hover:text-white">Mother Scion True-to-Type Guarantee</a></li>
+                <li><a href="#how-it-works" className="transition hover:text-white">Safe Transit Root Protection</a></li>
               </ul>
             </div>
 
@@ -859,7 +841,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
           </div>
 
           <div className="pt-8 flex flex-col sm:flex-row justify-between items-center text-[#728A77] text-[11px] gap-4">
-            <p>© {new Date().getFullYear()} Agro Bloomers Co. All Rights Reserved. Commercial Wholesale Plant Nursery.</p>
+            <p>© {new Date().getFullYear()} The Vanaspati Co. All Rights Reserved. Commercial Wholesale Plant Nursery.</p>
             <p>Direct Farm Sourcing · No Retail Middlemen</p>
           </div>
         </div>
