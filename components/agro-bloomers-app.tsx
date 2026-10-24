@@ -774,7 +774,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                         </div>
                         <div className="pl-3">
                           <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Wholesale Tier</span>
-                          <span className="mt-1 inline-flex w-fit rounded-md bg-[#DCE5D5] px-2 py-1 text-xs font-bold text-[#1F2D24]">
+                          <span className="mt-1 inline-flex w-fit rounded-sm bg-[#C9D6C7] px-2 py-1 text-xs font-semibold text-[#1F2D24]">
                             10+ units
                           </span>
                         </div>
