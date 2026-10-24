@@ -231,6 +231,9 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
   const [purposeFilter, setPurposeFilter] = useState("All");
   const [landSizeFilter, setLandSizeFilter] = useState("All");
   const [plantTypeFilter, setPlantTypeFilter] = useState("All");
+  const [homepageFruitFilter, setHomepageFruitFilter] = useState("All");
+  const [homepageClimateFilter, setHomepageClimateFilter] = useState("All");
+  const [homepagePropagationFilter, setHomepagePropagationFilter] = useState("All");
 
   // --- FILE UPLOAD STATE ---
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -283,7 +286,14 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
     )));
   };
 
-  const displayedPlants = fullCatalogue ? filteredPlants : PLANTS_DATA.filter((plant) => plant.featured).slice(0, 8);
+  const homepageFeaturedPlants = PLANTS_DATA.filter((plant) => {
+    return plant.featured
+      && (homepageFruitFilter === "All" || plant.category === homepageFruitFilter)
+      && (homepageClimateFilter === "All" || plant.climate === homepageClimateFilter)
+      && (homepagePropagationFilter === "All" || plant.plantType.includes(homepagePropagationFilter));
+  }).slice(0, 8);
+
+  const displayedPlants = fullCatalogue ? filteredPlants : homepageFeaturedPlants;
 
   const clearAllFilters = () => {
     setSearchQuery("");
@@ -435,6 +445,31 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
           </div>
         </div>
       </section>
+
+      {!fullCatalogue && (
+        <section aria-label="Homepage plant planner" className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-[#D9D5C9] bg-[#FAF9F5] p-3 shadow-[0_12px_35px_rgba(31,45,36,0.08)] sm:p-4">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              <div className="flex shrink-0 items-center gap-3 px-2 sm:px-3">
+                <div className="flex size-10 items-center justify-center rounded-xl bg-[#E5EBE5] text-[#2C4A34]"><Search className="size-4" aria-hidden="true" /></div>
+                <div><p className="text-sm font-bold text-[#1F2D24]">Plan your planting list</p><p className="text-xs text-[#6A776C]">Filter verified stock</p></div>
+              </div>
+              <div className="grid flex-1 gap-2 sm:grid-cols-3">
+                <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Fruit Type
+                  <select value={homepageFruitFilter} onChange={(e) => setHomepageFruitFilter(e.target.value)} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All fruit types</option><option value="Mango">Mango</option><option value="Citrus & Lime">Citrus</option><option value="Tropical Exotics">Exotic</option></select>
+                </label>
+                <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Climate
+                  <select value={homepageClimateFilter} onChange={(e) => setHomepageClimateFilter(e.target.value)} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All climates</option><option value="Tropical">Tropical</option><option value="Subtropical">Subtropical</option><option value="Low-Chill">Low-chill</option></select>
+                </label>
+                <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#536E59]">Propagation Type
+                  <select value={homepagePropagationFilter} onChange={(e) => setHomepagePropagationFilter(e.target.value)} className="h-11 rounded-lg border border-[#D5CFC0] bg-white px-3 text-sm font-medium normal-case tracking-normal text-[#203324] outline-none transition focus:border-[#2C4A34] focus:ring-2 focus:ring-[#DCE7DD]"><option value="All">All propagation</option><option value="Grafted">Grafted</option><option value="Seedling">Seedling</option></select>
+                </label>
+              </div>
+              <a href="/catalogue" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#2C4A34] px-5 text-sm font-bold text-white transition hover:bg-[#1F3828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B8A9]"><span>Search Catalogue</span><ArrowUpRight className="size-4" aria-hidden="true" /></a>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ---------------- MAIN CATALOGUE & FILTER SECTION ---------------- */}
       <section id="catalogue" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -727,9 +762,9 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
       {/* ---------------- BULK FILE UPLOAD & CONTACT SECTION ---------------- */}
       <section id="bulk-inquiry" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#1C3323] text-white rounded-3xl p-8 sm:p-12 lg:p-16 overflow-hidden relative shadow-xl">
+        <div className="bg-[#80866E]/90 text-white rounded-3xl border border-[#A5B8A9]/40 p-8 sm:p-12 lg:p-16 overflow-hidden relative shadow-xl">
           <div className="mx-auto max-w-3xl space-y-4 text-center">
-            <span className="text-xs uppercase tracking-widest text-emerald-300 font-bold">Have an Existing Plant List?</span>
+            <span className="text-xs uppercase tracking-widest text-[#EDEAE1] font-bold">Have an Existing Plant List?</span>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold">
               Submit Your Indent Sheet for Wholesale Quotation
             </h2>
@@ -791,9 +826,14 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       </section>
 
       {/* ---------------- BULK SUPPLY BANNER ---------------- */}
-      <section className="px-4 pb-20 pt-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-[#1C3323] px-6 py-12 text-[#F2EFE9] shadow-xl sm:px-10 sm:py-14 lg:px-16 lg:py-16">
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+      <section className="pb-20 pt-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <div
+  className="relative isolate overflow-hidden rounded-3xl px-6 py-14 text-[#F2EFE9] shadow-xl sm:px-10 sm:py-16 lg:px-16 lg:py-20"
+  style={{ backgroundImage: "url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=2200&q=85')", backgroundPosition: "center", backgroundSize: "cover" }}
+  >
+  <div className="absolute inset-0 -z-10 bg-[#102519]/80" aria-hidden="true" />
+  <div className="relative mx-auto flex max-w-7xl flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
             <div className="max-w-3xl">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-[#A5B8A9]">Built for scale</span>
               <h2 className="mt-3 max-w-2xl font-serif text-3xl font-semibold leading-tight text-[#F7F4EC] sm:text-4xl">
@@ -803,7 +843,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                 From single-acre farm expansions to multi-hectare township plantations, we supply verified, high-yield grafted stock. Our nursery handles the grading, root-balling, and logistics so your project stays on schedule.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[#446A4D] pt-5 text-xs font-semibold text-[#D4E0D6] sm:gap-x-7">
-                {['Andhra Pradesh', 'Telangana', 'Karnataka', 'Tamil Nadu', 'Maharashtra', 'Pan-India'].map((state) => (
+                {['Gujarat', 'Rajasthan', 'Madhya Pradesh', 'Uttar Pradesh', 'Punjab', 'Pan-India'].map((state) => (
                   <span key={state} className="flex items-center gap-2">
                     <span className="size-1.5 rounded-full bg-[#A5B8A9]" aria-hidden="true" />
                     {state}
@@ -821,6 +861,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
+        </div>
         </div>
       </section>
 
