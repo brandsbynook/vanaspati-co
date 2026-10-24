@@ -599,12 +599,15 @@ src="/images/commercial-nursery-greenhouse.png"
                     </div>
 
                     {/* Metadata Content */}
-                    <div className="p-4 space-y-2">
-                      <div className="min-h-[46px]">
-                        <h3 className="font-serif font-bold text-base text-[#182B1E] leading-snug">
+                    <div className="p-4 space-y-3">
+                      <div className="min-h-[58px]">
+                        <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-[#6B806D] mb-1">
+                          Plant Name
+                        </p>
+                        <h3 className="font-serif font-bold text-lg text-[#14291B] leading-tight">
                           {plant.name}
                         </h3>
-                        <p className="text-[11px] font-mono italic text-[#637867] truncate mt-0.5">
+                        <p className="text-xs font-mono italic text-[#536E59] truncate mt-1" title={plant.botanical}>
                           {plant.botanical}
                         </p>
                       </div>
@@ -622,18 +625,21 @@ src="/images/commercial-nursery-greenhouse.png"
                         </span>
                       </div>
 
-                      {/* Price Section */}
-                      <div className="pt-3 border-t border-[#EDE8DC] flex items-baseline justify-between">
-                        <div>
-                          <span className="text-[10px] uppercase font-bold text-[#768C7A] block">Starting from</span>
-                          <span className="font-serif text-lg font-bold text-[#1F3625]">
-                            ₹{plant.price}
-                          </span>
-                          <span className="text-[11px] text-[#768C7A]"> / unit</span>
+                      {/* B2B pricing */}
+                      <div className="pt-3 border-t border-[#EDE8DC] grid grid-cols-2 divide-x divide-[#EDE8DC]">
+                        <div className="pr-3">
+                          <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Base Rate</span>
+                          <div className="mt-1 flex items-baseline gap-1">
+                            <span className="font-serif text-xl font-bold text-[#1F3625]">₹{plant.price}</span>
+                            <span className="text-[10px] text-[#768C7A]">/ unit</span>
+                          </div>
                         </div>
-                        <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                          Bulk Tier Avail.
-                        </span>
+                        <div className="pl-3">
+                          <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Wholesale Tier</span>
+                          <span className="mt-1 inline-flex text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-1 rounded border border-emerald-200">
+                            10+ units
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
