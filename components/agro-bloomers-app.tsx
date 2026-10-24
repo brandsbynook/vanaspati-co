@@ -762,9 +762,9 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
       {/* ---------------- BULK FILE UPLOAD & CONTACT SECTION ---------------- */}
       <section id="bulk-inquiry" className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#1C3323] text-white rounded-3xl p-8 sm:p-12 lg:p-16 overflow-hidden relative shadow-xl">
+        <div className="bg-[#80866E]/90 text-white rounded-3xl border border-[#A5B8A9]/40 p-8 sm:p-12 lg:p-16 overflow-hidden relative shadow-xl">
           <div className="mx-auto max-w-3xl space-y-4 text-center">
-            <span className="text-xs uppercase tracking-widest text-emerald-300 font-bold">Have an Existing Plant List?</span>
+            <span className="text-xs uppercase tracking-widest text-[#EDEAE1] font-bold">Have an Existing Plant List?</span>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold">
               Submit Your Indent Sheet for Wholesale Quotation
             </h2>
@@ -826,9 +826,10 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       </section>
 
       {/* ---------------- BULK SUPPLY BANNER ---------------- */}
-  <section className="pb-20 pt-4">
+      <section className="pb-20 pt-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
   <div
-  className="relative isolate overflow-hidden px-6 py-14 text-[#F2EFE9] sm:px-10 sm:py-16 lg:px-16 lg:py-20"
+  className="relative isolate overflow-hidden rounded-3xl px-6 py-14 text-[#F2EFE9] shadow-xl sm:px-10 sm:py-16 lg:px-16 lg:py-20"
   style={{ backgroundImage: "url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=2200&q=85')", backgroundPosition: "center", backgroundSize: "cover" }}
   >
   <div className="absolute inset-0 -z-10 bg-[#102519]/80" aria-hidden="true" />
@@ -860,6 +861,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
+        </div>
         </div>
       </section>
 
