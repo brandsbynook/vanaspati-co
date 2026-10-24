@@ -339,8 +339,8 @@ export default function AgroBloomersApp() {
               <div className="relative mx-auto max-w-md lg:max-w-none">
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white aspect-[4/4.8]">
                   <img
-                    src="https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1000&q=80"
-                    alt="Agro Bloomers Commercial Fruit Tree Nursery"
+src="/images/commercial-nursery-greenhouse.png"
+                    alt="Commercial fruit plant nursery greenhouse with rows of orchard-ready plants"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent flex flex-col justify-end p-6 text-white">
