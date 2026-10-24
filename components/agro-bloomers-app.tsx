@@ -603,7 +603,7 @@ src="/images/commercial-nursery-greenhouse.png"
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {filteredPlants.map((plant) => {
               const isInList = inquiryList.some(item => item.id === plant.id);
 
@@ -614,7 +614,7 @@ src="/images/commercial-nursery-greenhouse.png"
                 >
                   <div>
                     {/* Plant Card Header Image / Placeholder */}
-                    <div className="relative aspect-[16/10] bg-[#ECE9DF] overflow-hidden">
+                    <div className="relative aspect-[16/8.5] bg-[#ECE9DF] overflow-hidden">
                       <PlantCardImage src={plant.image} alt={plant.name} />
                       <span className="absolute top-2.5 left-2.5 bg-[#FAF9F5]/90 backdrop-blur-sm text-[#243B2B] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
                         {plant.category}
@@ -622,7 +622,7 @@ src="/images/commercial-nursery-greenhouse.png"
                     </div>
 
                     {/* Metadata Content */}
-                    <div className="p-4 space-y-3">
+                    <div className="p-3 space-y-2.5">
                       <div className="min-h-[58px]">
                         <p className="text-[10px] uppercase tracking-[0.16em] font-bold text-[#6B806D] mb-1">
                           Plant Name
@@ -668,7 +668,7 @@ src="/images/commercial-nursery-greenhouse.png"
                   </div>
 
                   {/* Actions Bar */}
-                  <div className="p-4 pt-0 grid grid-cols-2 gap-2 mt-2">
+                  <div className="p-3 pt-0 grid grid-cols-2 gap-2 mt-1">
                     <button
                       onClick={() => toggleAddToInquiry(plant)}
                       className={`text-xs font-semibold py-2 px-2 rounded-lg border transition text-center ${
