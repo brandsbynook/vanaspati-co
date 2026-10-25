@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Sprout } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import { blogPosts, JournalHeader } from '@/components/blog-page'
 
@@ -34,9 +34,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <h1 className="mt-5 font-serif text-5xl leading-[1.02] tracking-tight md:text-6xl">{post.title}</h1>
           <p className="mt-6 text-lg leading-8 text-[#526355]">{post.excerpt}</p>
           <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-[#768C7A]">{post.date}</p>
-        </div>
-        <div className="my-12 flex aspect-[16/7] items-center justify-center bg-[#A2AC73]">
-          <div className="flex size-20 items-center justify-center rounded-full bg-[#F3F7F1] text-[#2C4A34]"><Sprout className="size-10" strokeWidth={1.5} aria-hidden="true" /></div>
         </div>
         <div className="prose prose-lg max-w-none font-serif leading-8 text-[#384C3D] prose-headings:font-serif prose-headings:text-[#1F3625] prose-p:my-6 prose-li:my-2 prose-strong:text-[#1F3625]">
           <ReactMarkdown>{post.body}</ReactMarkdown>
