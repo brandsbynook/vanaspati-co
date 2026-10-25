@@ -434,8 +434,9 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
           <nav className="hidden items-center gap-8 text-sm font-medium text-[#384C3D] md:flex">
             <a href="/catalogue" className="transition hover:text-[#16271C]">300+ Varieties</a>
-            <a href="#how-it-works" className="transition hover:text-[#16271C]">Transit &amp; Logistics</a>
-            <a href="#bulk-inquiry" className="transition hover:text-[#16271C]">Submit Indent Sheet</a>
+  <a href="#how-it-works" className="transition hover:text-[#16271C]">Transit &amp; Logistics</a>
+  <a href="/blog" className="transition hover:text-[#16271C]">Journal</a>
+  <a href="#bulk-inquiry" className="transition hover:text-[#16271C]">Submit Indent Sheet</a>
           </nav>
 
           <div className="flex items-center gap-3">
