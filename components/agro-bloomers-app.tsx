@@ -425,10 +425,10 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       <header className="sticky top-0 z-40 border-b border-[#E3E0D6] bg-[#FAF9F5]/90 backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <a href="/" className="flex items-center gap-3.5" aria-label="The Vanaspati Co. home">
-            <img src="/favicon.ico" alt="The Vanaspati Co. mark" className="size-12 shrink-0 object-contain" />
+            <img src="/favicon.ico" alt="The Vanaspati Co. mark" className="h-10 w-auto shrink-0 object-contain" />
             <div className="flex flex-col justify-center">
               <span className="block font-serif text-xl font-bold leading-none tracking-tight text-[#16271C] sm:text-2xl">THE VANASPATI CO.</span>
-              <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5A7360] sm:text-[10px]">Grower Hub &amp; Nursery Estate</span>
+              <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5A7360] sm:text-[10px]">The right plant matters.</span>
             </div>
           </a>
 
@@ -975,7 +975,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               <img
                 src="/favicon.ico"
                 alt="The Vanaspati Co. mark"
-                className="size-10 shrink-0 object-contain"
+                className="h-[60px] w-auto shrink-0 object-contain"
               />
                 <div className="font-serif text-lg text-white font-bold tracking-wide">
                   THE VANASPATI CO.
