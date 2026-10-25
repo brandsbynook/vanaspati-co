@@ -362,9 +362,9 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
   const openBulkInquiryWhatsApp = () => {
     if (inquiryList.length === 0) return;
-    const itemsList = inquiryList.map((p, idx) => `${idx + 1}. ${p.name} — Quantity: ${p.quantity || 1} (₹${p.price} base)`).join('\n');
+    const itemsList = inquiryList.map((plant, index) => `${index + 1}. ${plant.name} - Quantity: ${plant.quantity || 1}`).join('\n');
     const text = encodeURIComponent(
-      `Hello The Vanaspati Co.,\n\nI am planning a plantation/bulk order and require wholesale rates for the following selected varieties:\n\n${itemsList}\n\nPlease share availability, bulk slab rates, and transit timeline.`
+      `Hi The Vanaspati Co., I would like to request a wholesale quote for the following plants: ${itemsList}\nPlease share bulk slab rates, current availability, and transit timeline.`
     );
     window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
   };
