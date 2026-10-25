@@ -975,7 +975,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                   alt="The Vanaspati Co. mark"
                   className="h-[60px] w-auto shrink-0 object-contain"
                 />
-                <span className="pt-0.5 font-serif text-lg font-bold tracking-wide text-white">
+                <span className="whitespace-nowrap pt-0.5 font-serif text-lg font-bold tracking-wide text-white">
                   THE VANASPATI CO.
                 </span>
               </a>
