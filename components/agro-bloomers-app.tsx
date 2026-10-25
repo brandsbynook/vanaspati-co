@@ -477,7 +477,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               Direct from master growers. 300+ rare and commercial varieties engineered for maximum yield, high orchard viability, and elite architectural landscaping.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <a href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20please%20send%20current%20wholesale%20lorry-load%20rate%20sheet." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
+              <a href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
                 <MessageCircle className="h-5 w-5" /> <span>Chat on WhatsApp</span>
               </a>
               <a href="/catalogue" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
@@ -951,7 +951,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               </div>
             </div>
             <a
-              href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20discuss%20a%20bulk%20requirement."
+              href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates."
               target="_blank"
               rel="noreferrer"
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F2EFE9] px-6 py-4 text-sm font-bold text-[#1C3323] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B8A9] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C3323]"
@@ -965,21 +965,14 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       </section>
 
       {/* ---------------- FOOTER ---------------- */}
-      <footer className="bg-[#14261A] text-[#BACDBF] text-xs py-12 border-t border-[#263D2D]">
+      <footer className="w-full bg-[#14261A] px-8 py-12 text-xs text-[#BACDBF] border-t border-[#263D2D] sm:px-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[#233829]">
-	<div className="flex flex-col items-start space-y-3">
-              <a href="/" className="flex items-start gap-3" aria-label="The Vanaspati Co. home">
-              <img
-                src="/logo.png"
-                alt="The Vanaspati Co. mark"
-                className="h-[60px] w-auto shrink-0 object-contain"
-              />
-                <div className="font-serif text-lg text-white font-bold tracking-wide">
-                  THE VANASPATI CO.
-                </div>
+<div className="grid w-full grid-cols-1 items-start gap-8 border-b border-[#233829] pb-10 md:gap-8 md:grid-cols-[repeat(4,minmax(0,1fr))]">
+            <div className="flex min-w-0 flex-col items-start">
+              <a href="/" className="whitespace-nowrap font-serif text-lg font-bold tracking-wide text-white" aria-label="The Vanaspati Co. home">
+                THE VANASPATI CO.
               </a>
-              <p className="text-[#8FA795] leading-relaxed">
+              <p className="mt-3 text-[#8FA795] leading-relaxed">
                 Wholesale commercial nursery supplying verified high-yielding grafted mother fruit varieties across India.
               </p>
             </div>
@@ -1065,9 +1058,9 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                     <div>
                       <h4 className="text-sm font-bold text-[#1C3122]">{item.name}</h4>
                       <p className="text-[11px] text-gray-500 font-mono italic">{item.botanical}</p>
-                      <div className="text-xs font-bold text-[#2C4A34] mt-1">
-                        Base: ₹{item.price} / unit
-                      </div>
+                      <span className={`mt-1 inline-flex w-fit rounded-sm px-2 py-1 text-[10px] font-bold ${item.stockStatus === "Limited Stock" ? "bg-[#F1E4BC] text-[#6B541C]" : item.stockStatus === "Special Order" ? "bg-[#E8E1D2] text-[#5B5140]" : "bg-[#DCE5D5] text-[#1F2D24]"}`}>
+                        {item.stockStatus || "In Stock"}
+                      </span>
                       <label className="flex items-center gap-2 mt-2 text-[11px] font-semibold text-[#526355]">
                         Quantity
                         <input
