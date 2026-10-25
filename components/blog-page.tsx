@@ -19,7 +19,9 @@ export function JournalHeader() {
 export default function BlogPage() {
   return (
     <main className="min-h-screen bg-[#F6F3EA] text-[#1F3625]"><JournalHeader />
-      <section className="bg-[#1F2D24] text-[#F3F7F1]">
+      <section className="relative isolate overflow-hidden text-[#F3F7F1]">
+        <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: "url('/blog-hero6.jpg')" }} aria-hidden="true" />
+        <div className="absolute inset-0 -z-10 bg-[#1F2D24]/80" aria-hidden="true" />
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-36">
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.24em] text-[#DCE5D5]">The Vanaspati Co. / Journal</p>
           <div className="max-w-4xl">
