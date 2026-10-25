@@ -965,7 +965,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       </section>
 
       {/* ---------------- FOOTER ---------------- */}
-      <footer className="bg-[#14261A] text-[#BACDBF] text-xs py-12 border-t border-[#263D2D]">
+      <footer className="w-full bg-[#14261A] px-8 py-12 text-xs text-[#BACDBF] border-t border-[#263D2D] sm:px-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div className="grid w-full grid-cols-1 items-start gap-8 border-b border-[#233829] pb-10 md:gap-8 md:grid-cols-[repeat(4,minmax(0,1fr))]">
             <div className="flex min-w-0 flex-col items-start">
