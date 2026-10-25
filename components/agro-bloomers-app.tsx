@@ -969,17 +969,10 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div className="grid w-full grid-cols-1 items-start gap-8 border-b border-[#233829] pb-10 md:gap-8 md:grid-cols-[repeat(4,minmax(0,1fr))]">
             <div className="flex min-w-0 flex-col items-start">
-              <a href="/" className="flex items-start gap-3" aria-label="The Vanaspati Co. home">
-                <img
-                  src="/logo.png"
-                  alt="The Vanaspati Co. mark"
-                  className="h-[60px] w-auto shrink-0 object-contain"
-                />
-                <span className="whitespace-nowrap pt-0.5 font-serif text-lg font-bold tracking-wide text-white">
-                  THE VANASPATI CO.
-                </span>
+              <a href="/" className="whitespace-nowrap font-serif text-lg font-bold tracking-wide text-white" aria-label="The Vanaspati Co. home">
+                THE VANASPATI CO.
               </a>
-              <p className="mt-2 text-[#8FA795] leading-relaxed">
+              <p className="mt-3 text-[#8FA795] leading-relaxed">
                 Wholesale commercial nursery supplying verified high-yielding grafted mother fruit varieties across India.
               </p>
             </div>
