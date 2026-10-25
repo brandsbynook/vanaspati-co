@@ -805,7 +805,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
         {!fullCatalogue && (
           <div className="mt-10 flex justify-center">
             <a href="/catalogue" className="inline-flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#14261A]">
-              View Full Commercial Catalogue (303 Varieties)
+              View Full Commercial Catalogue (300+ Varieties)
               <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
