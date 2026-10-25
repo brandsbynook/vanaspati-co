@@ -481,12 +481,10 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                 <MessageCircle className="h-5 w-5" /> <span>Chat on WhatsApp</span>
               </a>
               <a href="/catalogue" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
-                <BookOpen className="h-4 w-4" /> <span>View Catalogue (303 Varieties)</span>
+                <BookOpen className="h-4 w-4" /> <span>View Catalogue (300+ Varieties)</span>
               </a>
             </div>
-            <div className="max-w-xl rounded-md border border-[#D8DED2]/35 bg-[#F2EFE9]/12 p-3.5 text-xs text-[#E5E8DE]">
-              <strong className="font-semibold text-[#F2EFE9]">Wholesale Pricing Standard:</strong> Listed figures represent baseline reference single-unit rates. Commercial lot orders receive graded tier wholesale discounts via direct quotation.
-            </div>
+
             <div className="flex items-center gap-2 pt-2" aria-label="Hero slides">
               {HERO_SLIDES.map((slide, index) => (
                 <button key={slide.src} type="button" onClick={() => setActiveHeroSlide(index)} aria-label={`Show ${slide.label}`} className={`h-1.5 rounded-full transition-all ${index === activeHeroSlide ? "w-10 bg-white" : "w-5 bg-white/40 hover:bg-white/70"}`} />
