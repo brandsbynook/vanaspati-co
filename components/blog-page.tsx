@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight, Sprout } from 'lucide-react'
+import { featuredJournalArticle } from '@/app/blog-data'
+import ReactMarkdown from 'react-markdown'
 
 export type BlogPost = {
   slug: string
@@ -9,9 +11,22 @@ export type BlogPost = {
   date: string
   readTime: string
   body: string[]
+  markdownBody?: string
+  featured?: boolean
 }
 
 export const blogPosts: BlogPost[] = [
+  {
+    slug: featuredJournalArticle.slug,
+    category: featuredJournalArticle.category,
+    title: featuredJournalArticle.title,
+    excerpt: featuredJournalArticle.excerpt,
+    date: featuredJournalArticle.date,
+    readTime: featuredJournalArticle.readTime,
+    body: [],
+    markdownBody: featuredJournalArticle.body,
+    featured: true,
+  },
   {
     slug: 'commercial-mango-orchard-gujarat',
     category: 'Orchard Planning',
@@ -116,7 +131,7 @@ export default function BlogPage() {
             <FallbackImage label={post.title} />
             <div className="pt-5">
               <div className="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[#768C7A]">
-                <span>{post.category}</span><span>{post.readTime}</span>
+                <span>{post.featured ? 'Featured · ' : ''}{post.category}</span><span>{post.readTime}</span>
               </div>
               <h2 className="mt-4 font-serif text-2xl leading-tight text-[#1F3625]">{post.title}</h2>
               <p className="mt-3 text-sm leading-6 text-[#526355]">{post.excerpt}</p>

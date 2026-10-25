@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, Sprout } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
 import { blogPosts, JournalHeader } from '@/components/blog-page'
 
 type ArticlePageProps = {
@@ -37,8 +38,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <div className="my-12 flex aspect-[16/7] items-center justify-center bg-[#A2AC73]">
           <div className="flex size-20 items-center justify-center rounded-full bg-[#F3F7F1] text-[#2C4A34]"><Sprout className="size-10" strokeWidth={1.5} aria-hidden="true" /></div>
         </div>
-        <div className="space-y-6 font-serif text-lg leading-8 text-[#384C3D]">
-          {post.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        <div className="prose prose-lg max-w-none font-serif leading-8 text-[#384C3D] prose-headings:font-serif prose-headings:text-[#1F3625] prose-p:my-6 prose-li:my-2 prose-strong:text-[#1F3625]">
+          {post.markdownBody ? <ReactMarkdown>{post.markdownBody}</ReactMarkdown> : post.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </div>
       </article>
     </main>
