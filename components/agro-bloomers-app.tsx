@@ -425,8 +425,8 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       <header className="sticky top-0 z-40 border-b border-[#E3E0D6] bg-[#FAF9F5]/90 backdrop-blur-md">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <a href="/" className="flex items-center gap-3.5" aria-label="The Vanaspati Co. home">
-            <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">
-              <img src="/favicon.ico" alt="The Vanaspati Co. mark" className="size-11 object-contain" />
+            <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+              <img src="/favicon.ico" alt="The Vanaspati Co. mark" className="size-10 object-contain" />
             </div>
             <div className="flex flex-col justify-center">
               <span className="block font-serif text-xl font-bold leading-none tracking-tight text-[#16271C] sm:text-2xl">THE VANASPATI CO.</span>
@@ -974,11 +974,11 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-[#233829]">
 <div className="space-y-3">
               <a href="/" className="flex items-center gap-3" aria-label="The Vanaspati Co. home">
-                <div className="flex size-11 items-center justify-center overflow-hidden rounded-lg">
-                  <img
-                    src="/favicon.ico"
-                    alt="The Vanaspati Co. mark"
-                    className="size-8 object-contain"
+<div className="flex size-10 items-center justify-center overflow-hidden rounded-lg">
+              <img
+                src="/favicon.ico"
+                alt="The Vanaspati Co. mark"
+                className="size-8 object-contain"
                   />
                 </div>
                 <div className="font-serif text-lg text-white font-bold tracking-wide">
