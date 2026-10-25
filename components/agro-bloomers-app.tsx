@@ -34,6 +34,7 @@ type PlantRecord = {
   plantType: string;
   featured?: boolean;
   image?: string;
+  stockStatus?: "In Stock" | "Limited Stock" | "Special Order";
 };
 
 const RAW_PLANTS_DATA: PlantRecord[] = [
@@ -235,9 +236,10 @@ const CATEGORY_IMAGE_QUERIES: Record<string, string> = {
   Spices: "spice plant"
 };
 
-const PLANTS_DATA = RAW_PLANTS_DATA.map((plant) => ({
+const PLANTS_DATA = RAW_PLANTS_DATA.map((plant, index) => ({
   ...plant,
-  image: undefined
+  image: undefined,
+  stockStatus: index % 11 === 0 ? "Special Order" : index % 5 === 0 ? "Limited Stock" : "In Stock"
 }));
 
 function PlantCardImage({ src, alt }: { src?: string; alt: string }) {
@@ -424,7 +426,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <a href="/" className="flex items-center gap-3.5" aria-label="The Vanaspati Co. home">
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">
-              <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/vanaspatiicon-NDznYe7v1n3QEO3iASTxOyP46guTH9.png" alt="The Vanaspati Co. mark" className="size-11 object-contain brightness-0 saturate-100" />
+              <img src="/icon.png" alt="The Vanaspati Co. mark" className="size-11 object-contain" />
             </div>
             <div className="flex flex-col justify-center">
               <span className="block font-serif text-xl font-bold leading-none tracking-tight text-[#16271C] sm:text-2xl">THE VANASPATI CO.</span>
@@ -763,21 +765,14 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                         </span>
                       </div>
 
-                      {/* B2B pricing */}
-                      <div className="pt-3 border-t border-[#EDE8DC] grid grid-cols-2 divide-x divide-[#EDE8DC]">
-                        <div className="pr-3">
-                          <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Base Rate</span>
-                          <div className="mt-1 flex items-baseline gap-1">
-                            <span className="font-serif text-xl font-bold text-[#1F3625]">₹{plant.price}</span>
-                            <span className="text-[10px] text-[#768C7A]">/ unit</span>
-                          </div>
-                        </div>
-                        <div className="pl-3">
-                          <span className="text-[10px] uppercase tracking-wider font-bold text-[#768C7A] block">Wholesale Tier</span>
-                          <span className="mt-1 inline-flex w-fit rounded-sm bg-[#C9D6C7] px-2 py-1 text-xs font-semibold text-[#1F2D24]">
-                            10+ units
-                          </span>
-                        </div>
+                      {/* B2B availability */}
+                      <div className="flex flex-wrap items-center gap-2 border-t border-[#EDE8DC] pt-3">
+                        <span className={`inline-flex rounded-sm px-2 py-1 text-[10px] font-bold ${plant.stockStatus === "In Stock" ? "bg-[#DCE5D5] text-[#1F2D24]" : plant.stockStatus === "Limited Stock" ? "bg-[#F1E4BC] text-[#6B541C]" : "bg-[#E8E1D2] text-[#5B5140]"}`}>
+                          {plant.stockStatus}
+                        </span>
+                        <span className="inline-flex rounded-sm bg-[#C9D6C7] px-2 py-1 text-[10px] font-semibold text-[#1F2D24]">
+                          10+ units
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -792,7 +787,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                           : 'bg-[#FAF8F2] text-[#2C4A34] border-[#D0CBC0] hover:bg-[#EFECE1]'
                       }`}
                     >
-                      {isInList ? "✓ Added" : "+ Add to List"}
+                      {isInList ? "✓ In Draft Indent" : "Request Bulk Quote"}
                     </button>
 
                     <button
@@ -981,7 +976,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               <a href="/" className="flex items-center gap-3" aria-label="The Vanaspati Co. home">
                 <div className="flex size-11 items-center justify-center overflow-hidden rounded-lg">
                   <img
-                    src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/vanaspatiicon-NDznYe7v1n3QEO3iASTxOyP46guTH9.png"
+                    src="/icon.png"
                     alt="The Vanaspati Co. mark"
                     className="size-8 object-contain"
                   />
