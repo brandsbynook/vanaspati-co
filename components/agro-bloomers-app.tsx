@@ -965,11 +965,11 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       </section>
 
       {/* ---------------- FOOTER ---------------- */}
-      <footer className="w-full bg-[#14261A] px-8 py-12 text-xs text-[#BACDBF] border-t border-[#263D2D] sm:px-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <footer className="w-full bg-[#14261A] px-8 pb-24 pt-12 text-xs text-[#BACDBF] border-t border-[#263D2D] sm:px-12">
+        <div className="w-full">
 <div className="grid w-full grid-cols-1 items-start gap-8 border-b border-[#233829] pb-10 md:gap-8 md:grid-cols-[repeat(4,minmax(0,1fr))]">
             <div className="flex min-w-0 flex-col items-start">
-              <a href="/" className="whitespace-nowrap font-serif text-lg font-bold tracking-wide text-white" aria-label="The Vanaspati Co. home">
+              <a href="/" className="whitespace-nowrap font-serif text-base font-semibold tracking-wide text-white" aria-label="The Vanaspati Co. home">
                 THE VANASPATI CO.
               </a>
               <p className="mt-3 text-[#8FA795] leading-relaxed">
@@ -1005,7 +1005,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
             </div>
           </div>
 
-          <div className="pt-8 flex flex-col sm:flex-row justify-between items-center text-[#728A77] text-[11px] gap-4">
+          <div className="flex flex-col items-start justify-between gap-4 pt-8 text-[11px] text-[#728A77] sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} The Vanaspati Co. All Rights Reserved. Commercial Wholesale Plant Nursery.</p>
             <p>Direct Farm Sourcing · No Retail Middlemen</p>
           </div>
