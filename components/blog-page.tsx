@@ -20,7 +20,7 @@ export default function BlogPage() {
   return (
     <main className="min-h-screen bg-[#F6F3EA] text-[#1F3625]"><JournalHeader />
       <section className="relative isolate overflow-hidden bg-[#14261A] text-white">
-        <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1517022812141-23620dba5c23?auto=format&fit=crop&w=2200&q=85')" }} aria-hidden="true" />
+        <div className="absolute inset-0 -z-20 bg-cover bg-center" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1599819811279-d5ad9cccf838?q=80&w=2000&auto=format&fit=crop')" }} aria-hidden="true" />
         <div className="absolute inset-0 -z-10 bg-[#14261A]/80" aria-hidden="true" />
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-36">
           <p className="mb-5 text-xs font-bold uppercase tracking-[0.24em] text-[#DCE5D5]">The Vanaspati Co. / Journal</p>
