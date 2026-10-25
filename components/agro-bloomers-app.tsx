@@ -1015,7 +1015,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       {/* ---------------- FLOATING WHATSAPP BUTTON (BOTTOM-RIGHT) ---------------- */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
         <a
-          href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20want%20to%20inquire%20about%20fruit%20plants%20bulk%20wholesale%20rates."
+          href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates."
           target="_blank"
           rel="noreferrer"
           className="flex items-center gap-2.5 bg-[#2F4A3A] hover:bg-[#1F2D24] text-white px-4 py-3 rounded-full shadow-2xl transition duration-300 hover:scale-105 group font-medium"
