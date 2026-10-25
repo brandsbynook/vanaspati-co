@@ -477,7 +477,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               Direct from master growers. 300+ rare and commercial varieties engineered for maximum yield, high orchard viability, and elite architectural landscaping.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <a href="https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20please%20send%20current%20wholesale%20lorry-load%20rate%20sheet." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
+              <a href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
                 <MessageCircle className="h-5 w-5" /> <span>Chat on WhatsApp</span>
               </a>
               <a href="/catalogue" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
