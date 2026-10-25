@@ -1065,9 +1065,9 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                     <div>
                       <h4 className="text-sm font-bold text-[#1C3122]">{item.name}</h4>
                       <p className="text-[11px] text-gray-500 font-mono italic">{item.botanical}</p>
-                      <div className="text-xs font-bold text-[#2C4A34] mt-1">
-                        Base: ₹{item.price} / unit
-                      </div>
+                      <span className={`mt-1 inline-flex w-fit rounded-sm px-2 py-1 text-[10px] font-bold ${item.stockStatus === "Limited Stock" ? "bg-[#F1E4BC] text-[#6B541C]" : item.stockStatus === "Special Order" ? "bg-[#E8E1D2] text-[#5B5140]" : "bg-[#DCE5D5] text-[#1F2D24]"}`}>
+                        {item.stockStatus || "In Stock"}
+                      </span>
                       <label className="flex items-center gap-2 mt-2 text-[11px] font-semibold text-[#526355]">
                         Quantity
                         <input
