@@ -426,7 +426,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <a href="/" className="flex items-center gap-3.5" aria-label="The Vanaspati Co. home">
             <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-xl">
-              <img src="/icon.png" alt="The Vanaspati Co. mark" className="size-11 object-contain" />
+              <img src="/favicon.ico" alt="The Vanaspati Co. mark" className="size-11 object-contain" />
             </div>
             <div className="flex flex-col justify-center">
               <span className="block font-serif text-xl font-bold leading-none tracking-tight text-[#16271C] sm:text-2xl">THE VANASPATI CO.</span>
@@ -976,7 +976,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               <a href="/" className="flex items-center gap-3" aria-label="The Vanaspati Co. home">
                 <div className="flex size-11 items-center justify-center overflow-hidden rounded-lg">
                   <img
-                    src="/icon.png"
+                    src="/favicon.ico"
                     alt="The Vanaspati Co. mark"
                     className="size-8 object-contain"
                   />
