@@ -24,7 +24,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   if (!post) notFound()
 
   return (
-    <main className="min-h-screen bg-[#F6F3EA] text-[#1F3625]">
+    <main className="block w-full min-h-screen bg-[#F6F3EA] text-[#1F3625]">
       <JournalHeader />
       <article className="mx-auto w-full max-w-3xl px-6 pb-24 pt-16 lg:pt-24">
         <ArticleBackButton />
