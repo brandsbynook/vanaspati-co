@@ -21,7 +21,7 @@ export default function BlogPage() {
     <main className="min-h-screen bg-[#F6F3EA] text-[#1F3625]"><JournalHeader />
       <section
         className="relative isolate overflow-hidden bg-cover bg-center bg-no-repeat text-[#F3F7F1]"
-        style={{ backgroundImage: "url(/blog-hero6.jpg)" }}
+        style={{ backgroundImage: "url(/images/blog-hero.jpg)" }}
       >
         <div className="absolute inset-0 bg-[#1F2D24]/70" aria-hidden="true" />
         <div className="relative z-10 mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-36">
