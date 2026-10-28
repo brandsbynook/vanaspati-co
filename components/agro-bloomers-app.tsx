@@ -435,7 +435,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
           <nav className="hidden items-center gap-8 text-sm font-medium text-[#384C3D] md:flex">
             <a href="/catalogue" className="transition hover:text-[#16271C]">300+ Varieties</a>
-  <button type="button" onClick={() => { setIsFleetOpen(true); document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' }); }} className="transition hover:text-[#16271C]">Transit &amp; Logistics</button>
+  <a href="#how-it-works" className="transition hover:text-[#16271C]">Transit &amp; Logistics</a>
   <a href="/blog" className="transition hover:text-[#16271C]">Journal</a>
   <a href="#bulk-inquiry" className="transition hover:text-[#16271C]">Submit Indent Sheet</a>
           </nav>
@@ -856,6 +856,19 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               <p className="text-xs text-[#526656] leading-relaxed">
                 Direct dispatch via dedicated lorries or verified nursery transport networks to your project site or farm gate.
               </p>
+              <button type="button" onClick={() => setIsFleetOpen((open) => !open)} aria-expanded={isFleetOpen} className="mt-4 flex w-full items-center justify-between border-t border-[#DED9CB] pt-3 text-left text-xs font-semibold text-[#526656] transition hover:text-[#1F3625]">
+                <span>Lorry Fleet &amp; Payloads</span>
+                <span className="text-base leading-none" aria-hidden="true">{isFleetOpen ? '−' : '+'}</span>
+              </button>
+              {isFleetOpen && (
+                <ul className="mt-3 space-y-2 border-l border-[#A5B8A9] pl-3 text-xs text-[#526656]">
+                  <li>Tata Ace Gold — 0.7 Ton Payload</li>
+                  <li>Mahindra Bolero Pickup — 1.5 Ton Payload</li>
+                  <li>Tata 407 Gold SFC — 2.5 Ton Payload</li>
+                  <li>Eicher Pro 2059 — 5.0 Ton Payload</li>
+                  <li>Eicher Pro 3015 — 10.0 Ton Payload</li>
+                </ul>
+              )}
             </div>
           </div>
         </div>
@@ -992,19 +1005,6 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                 <li><a href="#how-it-works" className="transition hover:text-white">Mother Scion True-to-Type Guarantee</a></li>
                 <li><a href="#how-it-works" className="transition hover:text-white">Safe Transit Root Protection</a></li>
               </ul>
-              <button type="button" onClick={() => setIsFleetOpen((open) => !open)} aria-expanded={isFleetOpen} className="mt-4 flex w-full items-center justify-between border-t border-[#36543F] pt-3 text-left font-semibold text-[#D4E0D6] transition hover:text-white">
-                <span>Lorry Fleet &amp; Payloads</span>
-                <span aria-hidden="true">{isFleetOpen ? '−' : '+'}</span>
-              </button>
-              {isFleetOpen && (
-                <ul className="mt-3 space-y-2 border-l border-[#66806B] pl-3 text-[#A5B8A9]">
-                  <li>Tata Ace Gold — 0.7 Ton Payload</li>
-                  <li>Mahindra Bolero Pickup — 1.5 Ton Payload</li>
-                  <li>Tata 407 Gold SFC — 2.5 Ton Payload</li>
-                  <li>Eicher Pro 2059 — 5.0 Ton Payload</li>
-                  <li>Eicher Pro 3015 — 10.0 Ton Payload</li>
-                </ul>
-              )}
             </div>
 
             <div>
