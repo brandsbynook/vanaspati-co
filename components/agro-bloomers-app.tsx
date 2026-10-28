@@ -280,6 +280,7 @@ const HERO_SLIDES = [
 
 export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalogue?: boolean }) {
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
+  const [isFleetOpen, setIsFleetOpen] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -413,7 +414,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
             <span>B2B Direct Nursery Supply: Commercial Fruit Trees & Rare Grafted Mother Cultivars</span>
           </div>
           <div className="flex items-center gap-6">
-            <span>Minimum Commercial Batch: 25+ Units</span>
+            <span>Minimum Order Quantity: 25+ Units</span>
             <a href="tel:+919064240211" className="flex items-center gap-1 font-mono transition hover:text-white">
               <PhoneCall className="h-3 w-3" /> +91 90642 40211
             </a>
@@ -434,7 +435,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
           <nav className="hidden items-center gap-8 text-sm font-medium text-[#384C3D] md:flex">
             <a href="/catalogue" className="transition hover:text-[#16271C]">300+ Varieties</a>
-  <a href="#how-it-works" className="transition hover:text-[#16271C]">Transit &amp; Logistics</a>
+  <button type="button" onClick={() => { setIsFleetOpen(true); document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' }); }} className="transition hover:text-[#16271C]">Transit &amp; Logistics</button>
   <a href="/blog" className="transition hover:text-[#16271C]">Journal</a>
   <a href="#bulk-inquiry" className="transition hover:text-[#16271C]">Submit Indent Sheet</a>
           </nav>
@@ -943,12 +944,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                 From single-acre farm expansions to multi-hectare township plantations, we supply verified, high-yield grafted stock. Our nursery handles the grading, root-balling, and logistics so your project stays on schedule.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-[#446A4D] pt-5 text-xs font-semibold text-[#D4E0D6] sm:gap-x-7">
-                {['Gujarat', 'Rajasthan', 'Madhya Pradesh', 'Uttar Pradesh', 'Punjab', 'Pan-India'].map((state) => (
-                  <span key={state} className="flex items-center gap-2">
-                    <span className="size-1.5 rounded-full bg-[#A5B8A9]" aria-hidden="true" />
-                    {state}
-                  </span>
-                ))}
+                <span>Serving Gujarat, Rajasthan, Madhya Pradesh, Uttar Pradesh, Punjab, Maharashtra, Andhra Pradesh, and buyers across Pan-India.</span>
               </div>
             </div>
             <a
@@ -988,20 +984,35 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               </ul>
             </div>
 
-            <div>
+            <div id="how-it-works">
               <h5 className="font-bold text-white uppercase tracking-wider mb-3">Logistics & Supply</h5>
-<ul className="space-y-2 text-[#8FA795]">
+              <ul className="space-y-2 text-[#8FA795]">
                 <li><a href="#how-it-works" className="transition hover:text-white">Direct Farm Truckload Dispatch</a></li>
                 <li><a href="#how-it-works" className="transition hover:text-white">Commercial Orchard Layout Planning</a></li>
                 <li><a href="#how-it-works" className="transition hover:text-white">Mother Scion True-to-Type Guarantee</a></li>
                 <li><a href="#how-it-works" className="transition hover:text-white">Safe Transit Root Protection</a></li>
               </ul>
+              <button type="button" onClick={() => setIsFleetOpen((open) => !open)} aria-expanded={isFleetOpen} className="mt-4 flex w-full items-center justify-between border-t border-[#36543F] pt-3 text-left font-semibold text-[#D4E0D6] transition hover:text-white">
+                <span>Lorry Fleet &amp; Payloads</span>
+                <span aria-hidden="true">{isFleetOpen ? '−' : '+'}</span>
+              </button>
+              {isFleetOpen && (
+                <ul className="mt-3 space-y-2 border-l border-[#66806B] pl-3 text-[#A5B8A9]">
+                  <li>Tata Ace Gold — 0.7 Ton Payload</li>
+                  <li>Mahindra Bolero Pickup — 1.5 Ton Payload</li>
+                  <li>Tata 407 Gold SFC — 2.5 Ton Payload</li>
+                  <li>Eicher Pro 2059 — 5.0 Ton Payload</li>
+                  <li>Eicher Pro 3015 — 10.0 Ton Payload</li>
+                </ul>
+              )}
             </div>
 
             <div>
               <h5 className="font-bold text-white uppercase tracking-wider mb-3">Order Desk</h5>
               <p className="text-[#8FA795]">Direct WhatsApp / Voice Support:</p>
               <p className="text-white font-mono font-bold text-sm mt-1">+91 90642 40211</p>
+              <a href="mailto:thevanaspati@gmail.com" className="mt-2 block text-[#8FA795] transition hover:text-white">Email: thevanaspati@gmail.com</a>
+              <p className="mt-1 text-[#8FA795]">Address: Habra, North 24 PGS, West Bengal, 743704</p>
               <p className="text-[#8FA795] mt-2">Mon - Sat: 8:00 AM – 7:30 PM</p>
             </div>
           </div>
