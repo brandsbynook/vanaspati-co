@@ -358,7 +358,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
     const text = encodeURIComponent(
       `Hello The Vanaspati Co., I am interested in wholesale pricing for ${plantName}. Please share bulk rates and availability.`
     );
-    window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
+    window.open(`https://wa.me/918391837313?text=${text}`, '_blank');
   };
 
   const openBulkInquiryWhatsApp = () => {
@@ -367,7 +367,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
     const text = encodeURIComponent(
       `Hi The Vanaspati Co., I would like to request a wholesale quote for the following plants: ${itemsList}\nPlease share bulk slab rates, current availability, and transit timeline.`
     );
-    window.open(`https://wa.me/919064240211?text=${text}`, '_blank');
+    window.open(`https://wa.me/918391837313?text=${text}`, '_blank');
   };
 
   const toggleAddToInquiry = (plant: PlantRecord) => {
@@ -415,8 +415,8 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
           </div>
           <div className="flex items-center gap-6">
             <span>Minimum Order Quantity: 25+ Units</span>
-            <a href="tel:+919064240211" className="flex items-center gap-1 font-mono transition hover:text-white">
-              <PhoneCall className="h-3 w-3" /> +91 90642 40211
+            <a href="tel:+918391837313" className="flex items-center gap-1 font-mono transition hover:text-white">
+              <PhoneCall className="h-3 w-3" /> +91 83918 37313
             </a>
           </div>
         </div>
@@ -446,7 +446,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               <span className="hidden text-xs font-semibold uppercase tracking-wider sm:inline">Draft Indent</span>
               {inquiryList.length > 0 && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2C4A34] text-[11px] font-bold text-white">{inquiryList.length}</span>}
             </button>
-            <a href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20am%20looking%20for%20commercial%20fruit%20plants%20bulk%20supply." target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-[#2F4A3A] px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-[#2F4A3A]/20 transition hover:bg-[#1F2D24]">
+            <a href="https://wa.me/918391837313?text=Hi%20The%20Vanaspati%20Co.,%20I%20am%20looking%20for%20commercial%20fruit%20plants%20bulk%20supply." target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-[#2F4A3A] px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-[#2F4A3A]/20 transition hover:bg-[#1F2D24]">
               <MessageCircle className="h-4 w-4 fill-current" />
               <span>Direct WhatsApp</span>
             </a>
@@ -479,7 +479,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               Direct from master growers. 300+ rare and commercial varieties engineered for maximum yield, high orchard viability, and elite architectural landscaping.
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <a href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
+              <a href="https://wa.me/918391837313?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
                 <MessageCircle className="h-5 w-5" /> <span>Chat on WhatsApp</span>
               </a>
               <a href="/catalogue" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
@@ -913,7 +913,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                     <span>File attached: <strong>{uploadedFile.name}</strong></span>
                   </div>
                   <a
-                    href={`https://wa.me/919064240211?text=Hi%20Agro%20Bloomers,%20I%20have%20an%20indent%20sheet%20ready%20named%20"${encodeURIComponent(uploadedFile.name)}"%20for%20a%20bulk%20quote.`}
+                    href={`https://wa.me/918391837313?text=Hi%20Agro%20Bloomers,%20I%20have%20an%20indent%20sheet%20ready%20named%20"${encodeURIComponent(uploadedFile.name)}"%20for%20a%20bulk%20quote.`}
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs bg-[#25D366] hover:bg-[#20ba59] text-white px-3 py-1.5 rounded font-bold transition flex items-center gap-1"
@@ -961,7 +961,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               </div>
             </div>
             <a
-              href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates."
+              href="https://wa.me/918391837313?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates."
               target="_blank"
               rel="noreferrer"
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F2EFE9] px-6 py-4 text-sm font-bold text-[#1C3323] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B8A9] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C3323]"
@@ -1010,7 +1010,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
             <div>
               <h5 className="font-bold text-white uppercase tracking-wider mb-3">Order Desk</h5>
               <p className="text-[#8FA795]">Direct WhatsApp / Voice Support:</p>
-              <p className="text-white font-mono font-bold text-sm mt-1">+91 90642 40211</p>
+              <p className="text-white font-mono font-bold text-sm mt-1">+91 83918 37313</p>
               <a href="mailto:thevanaspati@gmail.com" className="mt-2 block text-[#8FA795] transition hover:text-white">Email: thevanaspati@gmail.com</a>
               <p className="mt-1 text-[#8FA795]">Address: Habra, North 24 PGS, West Bengal, 743704</p>
               <p className="text-[#8FA795] mt-2">Mon - Sat: 8:00 AM – 7:30 PM</p>
@@ -1027,7 +1027,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       {/* ---------------- FLOATING WHATSAPP BUTTON (BOTTOM-RIGHT) ---------------- */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
         <a
-          href="https://wa.me/919064240211?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates."
+          href="https://wa.me/918391837313?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates."
           target="_blank"
           rel="noreferrer"
           className="flex items-center gap-2.5 bg-[#2F4A3A] hover:bg-[#1F2D24] text-white px-4 py-3 rounded-full shadow-2xl transition duration-300 hover:scale-105 group font-medium"

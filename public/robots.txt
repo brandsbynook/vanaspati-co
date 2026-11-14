@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vanaspati-co.vercel.app/sitemap.xml
