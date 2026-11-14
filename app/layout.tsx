@@ -6,6 +6,18 @@ export const metadata: Metadata = {
   title: 'The Vanaspati Co. | Wholesale Fruit Plants',
   description: 'The Vanaspati Co. is India\'s premium wholesale nursery for grafted fruit plants, rare cultivars, and commercial orchard supply.',
   generator: 'v0.app',
+  metadataBase: new URL('https://vanaspati-co.vercel.app'),
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'The Vanaspati Co. | Wholesale Fruit Plants',
+    description: 'The Vanaspati Co. is India\'s premium wholesale nursery for grafted fruit plants, rare cultivars, and commercial orchard supply.',
+    url: 'https://vanaspati-co.vercel.app/',
+    siteName: 'The Vanaspati Co.',
+    locale: 'en_IN',
+    type: 'website',
+  },
   icons: {
     icon: '/favicon.ico',
     apple: '/apple-icon.png',
