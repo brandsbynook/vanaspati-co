@@ -19,4 +19,4 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://www.vanaspatiplant.store/sitemap.xml
+Sitemap: https://www.vanaspatiplants.store/sitemap.xml
