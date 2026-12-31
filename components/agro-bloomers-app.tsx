@@ -1121,7 +1121,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
           </div>
 
           <div className="flex flex-col items-start justify-between gap-4 pt-8 text-[11px] text-[#728A77] sm:flex-row sm:items-center">
-            <p>© {new Date().getFullYear()} The Vanaspati Co. All Rights Reserved. Retail &amp; Wholesale Fruit Plant Nursery.</p>
+            <p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> The Vanaspati Co. All Rights Reserved. Retail &amp; Wholesale Fruit Plant Nursery.</p>
             <p>Home Gardens to Commercial Orchards · Direct from Habra Nursery</p>
           </div>
         </div>
