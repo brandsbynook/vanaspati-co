@@ -13,13 +13,32 @@ import {
   CheckCircle2, 
   ChevronRight, 
   ArrowUpRight, 
-  Trash2, 
+
   Layers, 
   Sparkles,
   PhoneCall,
   FileSpreadsheet,
-  X
+  ShoppingBag,
 } from 'lucide-react';
+import { useStoreMode } from '@/hooks/use-store-mode';
+import { ModeSwitcher } from '@/components/mode-switcher';
+import { OrderDrawer } from '@/components/order-drawer';
+import {
+  MODE_COPY,
+  PHONE_DISPLAY,
+  PHONE_TEL,
+  RETAIL_SIZES,
+  WHOLESALE_MOQ,
+  WHOLESALE_TIERS,
+  formatINR,
+  plantHasSizeOptions,
+  retailUnitPrice,
+  whatsappLink,
+  wholesaleTierPrice,
+  type OrderLine,
+  type SizeCode,
+  type StoreMode,
+} from '@/lib/store-mode';
 
 // --- DATA SOURCE: COMBINING JSON & PDF CATALOG ENTRIES ---
 type PlantRecord = {
@@ -270,8 +289,6 @@ function PlantCardImage({ src, alt }: { src?: string; alt: string }) {
   );
 }
 
-type InquiryPlant = PlantRecord & { quantity: number };
-
 const HERO_SLIDES = [
   { src: "/images/hero-commercial-orchard.png", label: "Commercial Orchard Supply", caption: "Verified varieties for high-yield farm planning" },
   { src: "/images/hero-nursery-house.png", label: "Field-Ready Stock", caption: "High-survival mother scion wood & clonal rootstocks" },
@@ -281,6 +298,9 @@ const HERO_SLIDES = [
 export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalogue?: boolean }) {
   const [activeHeroSlide, setActiveHeroSlide] = useState(0);
   const [isFleetOpen, setIsFleetOpen] = useState(false);
+  const { mode, setMode } = useStoreMode();
+  const copy = MODE_COPY[mode];
+  const isRetail = mode === "retail";
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -301,8 +321,11 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
   }, [fullCatalogue]);
 
   // --- INQUIRY DRAWER STATE ---
-  const [inquiryList, setInquiryList] = useState<InquiryPlant[]>([]);
+  const [orderLines, setOrderLines] = useState<Record<StoreMode, OrderLine[]>>({ retail: [], wholesale: [] });
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, SizeCode>>({});
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const lines = orderLines[mode];
+  const bagCount = isRetail ? lines.reduce((sum, line) => sum + line.quantity, 0) : lines.length;
 
   // --- FILTERS STATE ---
   const [searchQuery, setSearchQuery] = useState("");
@@ -354,36 +377,48 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
   }, [searchQuery, categoryFilter, climateFilter, purposeFilter, landSizeFilter, plantTypeFilter]);
 
   // --- WHATSAPP GENERATOR ---
-  const openSingleWhatsApp = (plantName: string, basePrice: number) => {
-    const text = encodeURIComponent(
-      `Hello The Vanaspati Co., I am interested in wholesale pricing for ${plantName}. Please share bulk rates and availability.`
-    );
-    window.open(`https://wa.me/918391837313?text=${text}`, '_blank');
+  const openSingleWhatsApp = (plantName: string) => {
+    const message = isRetail
+      ? `Hello The Vanaspati Co., I would like to buy ${plantName} for my home garden. Please share availability and sizes.`
+      : `Hello The Vanaspati Co., I am interested in wholesale pricing for ${plantName}. Please share bulk rates and availability.`;
+    window.open(whatsappLink(message), '_blank', 'noopener,noreferrer');
   };
 
-  const openBulkInquiryWhatsApp = () => {
-    if (inquiryList.length === 0) return;
-    const itemsList = inquiryList.map((plant, index) => `${index + 1}. ${plant.name} - Quantity: ${plant.quantity || 1}`).join('\n');
-    const text = encodeURIComponent(
-      `Hi The Vanaspati Co., I would like to request a wholesale quote for the following plants: ${itemsList}\nPlease share bulk slab rates, current availability, and transit timeline.`
-    );
-    window.open(`https://wa.me/918391837313?text=${text}`, '_blank');
+  const updateLines = (update: (current: OrderLine[]) => OrderLine[]) => {
+    setOrderLines((prev) => ({ ...prev, [mode]: update(prev[mode]) }));
   };
 
-  const toggleAddToInquiry = (plant: PlantRecord) => {
-    if (inquiryList.some(item => item.id === plant.id)) {
-      setInquiryList(inquiryList.filter(item => item.id !== plant.id));
+  type OrderablePlant = Pick<PlantRecord, "id" | "name" | "botanical" | "price" | "plantType"> & { stockStatus?: string };
+
+  const getRetailSize = (plant: OrderablePlant): SizeCode | undefined =>
+    plantHasSizeOptions(plant.plantType) ? selectedSizes[plant.id] ?? "M" : undefined;
+
+  const addToOrder = (plant: OrderablePlant) => {
+    if (isRetail) {
+      const size = getRetailSize(plant);
+      const key = `${plant.id}:${size ?? "std"}`;
+      updateLines((current) => current.some((line) => line.key === key)
+        ? current.map((line) => (line.key === key ? { ...line, quantity: line.quantity + 1 } : line))
+        : [...current, { key, plantId: plant.id, name: plant.name, botanical: plant.botanical, stockStatus: plant.stockStatus, size, unitPrice: retailUnitPrice(plant.price, size), quantity: 1 }]);
+      setIsDrawerOpen(true);
+      return;
+    }
+
+    const key = plant.id;
+    if (lines.some((line) => line.key === key)) {
+      updateLines((current) => current.filter((line) => line.key !== key));
     } else {
-      setInquiryList([...inquiryList, { ...plant, quantity: 1 }]);
+      updateLines((current) => [...current, { key, plantId: plant.id, name: plant.name, botanical: plant.botanical, stockStatus: plant.stockStatus, unitPrice: plant.price, quantity: WHOLESALE_MOQ }]);
       setIsDrawerOpen(true);
     }
   };
 
-  const updateInquiryQuantity = (plantId: string | number, quantity: string) => {
-    const nextQuantity = Math.max(1, Number.parseInt(quantity, 10) || 1);
-    setInquiryList((items) => items.map((item) => (
-      String(item.id) === String(plantId) ? { ...item, quantity: nextQuantity } : item
-    )));
+  const updateLineQuantity = (key: string, quantity: number) => {
+    updateLines((current) => current.map((line) => (line.key === key ? { ...line, quantity } : line)));
+  };
+
+  const removeLine = (key: string) => {
+    updateLines((current) => current.filter((line) => line.key !== key));
   };
 
   const homepageFeaturedPlants = PLANTS_DATA.filter((plant) => {
@@ -410,13 +445,13 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       <div className="bg-[#1C3323] text-[#D8E6D9] text-xs py-2 px-4 border-b border-[#2C4A34]/40 font-medium">
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>B2B Direct Nursery Supply: Commercial Fruit Trees & Rare Grafted Mother Cultivars</span>
+            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+            <span>{copy.announcement[0]}</span>
           </div>
           <div className="flex items-center gap-6">
-            <span>Minimum Order Quantity: 25+ Units</span>
-            <a href="tel:+918391837313" className="flex items-center gap-1 font-mono transition hover:text-white">
-              <PhoneCall className="h-3 w-3" /> +91 83918 37313
+            <span>{copy.announcement[1]}</span>
+            <a href={`tel:${PHONE_TEL}`} className="flex items-center gap-1 font-mono transition hover:text-white">
+              <PhoneCall className="h-3 w-3" aria-hidden="true" /> {PHONE_DISPLAY}
             </a>
           </div>
         </div>
@@ -424,33 +459,41 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
 
       {/* ---------------- NAVIGATION ---------------- */}
       <header className="sticky top-0 z-40 border-b border-[#E3E0D6] bg-[#FAF9F5]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <a href="/" className="flex items-center gap-3.5" aria-label="The Vanaspati Co. home">
-            <img src="/logo.png" alt="The Vanaspati Co. mark" className="h-10 w-auto shrink-0 object-contain" />
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <a href={`/?mode=${mode}`} className="flex min-w-0 shrink-0 items-center gap-3" aria-label="The Vanaspati Co. home">
+            <img src="/logo.png" alt="" className="h-10 w-auto shrink-0 object-contain" />
             <div className="flex flex-col justify-center">
-              <span className="block font-serif text-xl font-bold leading-none tracking-tight text-[#16271C] sm:text-2xl">THE VANASPATI CO.</span>
-              <span className="mt-1 block text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5A7360] sm:text-[10px]">The right plant matters.</span>
+              <span className="block whitespace-nowrap font-serif text-lg font-bold leading-none tracking-tight text-[#16271C] sm:text-xl xl:text-2xl">THE VANASPATI CO.</span>
+              <span className="mt-1 block whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.18em] text-[#5A7360] sm:text-[10px]">The right plant matters.</span>
             </div>
           </a>
 
-          <nav className="hidden items-center gap-8 text-sm font-medium text-[#384C3D] md:flex">
+          <nav className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium text-[#384C3D] xl:flex">
             <a href="/catalogue" className="transition hover:text-[#16271C]">300+ Varieties</a>
-  <a href="#how-it-works" className="transition hover:text-[#16271C]">Transit &amp; Logistics</a>
-  <a href="/blog" className="transition hover:text-[#16271C]">Journal</a>
-  <a href="#bulk-inquiry" className="transition hover:text-[#16271C]">Submit Indent Sheet</a>
+            <a href="#how-it-works" className="transition hover:text-[#16271C]">Transit &amp; Logistics</a>
+            <a href="/blog" className="transition hover:text-[#16271C]">Journal</a>
+            {isRetail ? (
+              <button type="button" onClick={() => setIsDrawerOpen(true)} className="transition hover:text-[#16271C]">{copy.navOrderLabel}</button>
+            ) : (
+              <a href="#bulk-inquiry" className="transition hover:text-[#16271C]">{copy.navOrderLabel}</a>
+            )}
           </nav>
 
-          <div className="flex items-center gap-3">
-            <button onClick={() => setIsDrawerOpen(true)} className="relative flex items-center gap-2 rounded-full border border-[#DDD9CD] p-2.5 text-[#2C4A34] transition hover:bg-[#EFECE3]" title="View Plant Inquiry Sheet">
-              <FileSpreadsheet className="h-5 w-5" />
-              <span className="hidden text-xs font-semibold uppercase tracking-wider sm:inline">Draft Indent</span>
-              {inquiryList.length > 0 && <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2C4A34] text-[11px] font-bold text-white">{inquiryList.length}</span>}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <ModeSwitcher mode={mode} onChange={setMode} className="hidden md:inline-flex" />
+            <button type="button" onClick={() => setIsDrawerOpen(true)} className="relative flex items-center gap-2 rounded-full border border-[#DDD9CD] p-2.5 text-[#2C4A34] transition hover:bg-[#EFECE3]" aria-label={`Open ${copy.bagLabel}`}>
+              {isRetail ? <ShoppingBag className="h-5 w-5" aria-hidden="true" /> : <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />}
+              <span className="hidden whitespace-nowrap text-xs font-semibold uppercase tracking-wider lg:inline">{copy.bagLabel}</span>
+              {bagCount > 0 && <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#1B3B2B] px-1 text-[11px] font-bold text-white">{bagCount}</span>}
             </button>
-            <a href="https://wa.me/918391837313?text=Hi%20The%20Vanaspati%20Co.,%20I%20am%20looking%20for%20commercial%20fruit%20plants%20bulk%20supply." target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-[#2F4A3A] px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-[#2F4A3A]/20 transition hover:bg-[#1F2D24]">
-              <MessageCircle className="h-4 w-4 fill-current" />
-              <span>Direct WhatsApp</span>
+            <a href={whatsappLink(copy.whatsappGreeting)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-[#1B3B2B] p-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#14261A] sm:px-4" aria-label="Direct WhatsApp">
+              <MessageCircle className="h-4 w-4 fill-current" aria-hidden="true" />
+              <span className="hidden whitespace-nowrap sm:inline">Direct WhatsApp</span>
             </a>
           </div>
+        </div>
+        <div className="flex justify-center border-t border-[#E3E0D6] px-4 py-2 md:hidden">
+          <ModeSwitcher mode={mode} onChange={setMode} />
         </div>
       </header>
 
@@ -470,21 +513,34 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
         <div className="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-4 py-20 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full bg-[#E5ECE5] px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#2C4A34]">
-              <Sparkles className="h-3.5 w-3.5" /> Direct-To-Farm Wholesale Propagation
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {copy.heroBadge}
             </div>
-            <h1 className="font-serif text-4xl font-semibold leading-[1.15] tracking-tight text-[#F2EFE9] sm:text-5xl lg:text-6xl">
-              India&apos;s Premium Wholesale Nursery for Grafted Fruit Plants.
+            <h1 className="text-balance font-serif text-4xl font-semibold leading-[1.15] tracking-tight text-[#F2EFE9] sm:text-5xl lg:text-6xl">
+              {copy.heroHeading}
             </h1>
-            <p className="max-w-2xl text-lg leading-relaxed text-[#D8DED2]">
-              Direct from master growers. 300+ rare and commercial varieties engineered for maximum yield, high orchard viability, and elite architectural landscaping.
+            <p className="max-w-2xl text-pretty text-lg leading-relaxed text-[#D8DED2]">
+              {copy.heroBody}
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <a href="https://wa.me/918391837313?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates." target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
-                <MessageCircle className="h-5 w-5" /> <span>Chat on WhatsApp</span>
-              </a>
-              <a href="/catalogue" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
-                <BookOpen className="h-4 w-4" /> <span>View Catalogue (300+ Varieties)</span>
-              </a>
+              {isRetail ? (
+                <>
+                  <a href="/catalogue?mode=retail" className="flex items-center gap-2 rounded-lg bg-[#F2EFE9] px-6 py-3.5 font-semibold text-[#1B3B2B] shadow-md transition hover:bg-white">
+                    <ShoppingBag className="h-5 w-5" aria-hidden="true" /> <span>{copy.heroPrimaryCta}</span>
+                  </a>
+                  <a href={whatsappLink(copy.whatsappGreeting)} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" /> <span>Chat on WhatsApp</span>
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a href={whatsappLink(copy.whatsappGreeting)} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg bg-[#1F2D24] px-6 py-3.5 font-medium text-white shadow-md ring-1 ring-white/30 transition hover:bg-[#14261A]">
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" /> <span>Chat on WhatsApp</span>
+                  </a>
+                  <a href="/catalogue?mode=wholesale" className="flex items-center gap-2 rounded-lg border border-white/40 bg-white/10 px-6 py-3.5 font-medium text-[#F2EFE9] transition hover:bg-white/20">
+                    <BookOpen className="h-4 w-4" aria-hidden="true" /> <span>View Catalogue (300+ Varieties)</span>
+                  </a>
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-2 pt-2" aria-label="Hero slides">
@@ -583,13 +639,13 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
       <section id="catalogue" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-6 border-b border-[#E0DCCF] gap-4">
           <div>
-<span className="text-xs uppercase font-bold tracking-widest text-[#536E59]">{fullCatalogue ? "Commercial Nursery Portfolio" : "Curated Commercial Selection"}</span>
+            <span className="text-xs uppercase font-bold tracking-widest text-[#536E59]">{fullCatalogue ? (isRetail ? "Home Garden Catalogue" : "Commercial Nursery Portfolio") : copy.catalogueEyebrow}</span>
             <h2 className="font-serif text-3xl font-semibold text-[#182B1E] sm:text-4xl">
-              {fullCatalogue ? "Select Cultivars for Quote" : "Featured Best Sellers"}
+              {fullCatalogue ? copy.catalogueTitleFull : copy.catalogueTitleFeatured}
             </h2>
           </div>
           <div className="text-sm font-medium text-[#5C7060]">
-            {fullCatalogue ? <>Showing <span className="font-bold text-[#182B1E]">{filteredPlants.length}</span> verified plant lines</> : "8 high-demand varieties for commercial buyers"}
+            {fullCatalogue ? <>Showing <span className="font-bold text-[#182B1E]">{filteredPlants.length}</span> verified plant lines</> : copy.catalogueCountFeatured}
           </div>
         </div>
 
@@ -720,7 +776,12 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {displayedPlants.map((plant) => {
-              const isInList = inquiryList.some(item => item.id === plant.id);
+              const retailSize = getRetailSize(plant);
+              const retailKey = `${plant.id}:${retailSize ?? "std"}`;
+              const retailQuantity = lines.find((line) => line.key === retailKey)?.quantity ?? 0;
+              const isInList = isRetail ? retailQuantity > 0 : lines.some((line) => line.key === plant.id);
+              const hasSizes = isRetail && plantHasSizeOptions(plant.plantType);
+
 
               return (
                 <div
@@ -769,27 +830,69 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                           {plant.stockStatus}
                         </span>
                         <span className="inline-flex rounded-sm bg-[#C9D6C7] px-2 py-1 text-[10px] font-semibold text-[#1F2D24]">
-                          10+ units
+                          {isRetail ? "Ships from 1 plant" : `MOQ ${WHOLESALE_MOQ}+ units`}
                         </span>
                       </div>
+
+                      {isRetail ? (
+                        <div className="flex flex-col gap-2">
+                          {hasSizes && (
+                            <div role="radiogroup" aria-label={`Size for ${plant.name}`} className="grid grid-cols-3 gap-1">
+                              {RETAIL_SIZES.map((option) => {
+                                const isSelected = retailSize === option.code;
+                                return (
+                                  <button
+                                    key={option.code}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={isSelected}
+                                    onClick={() => setSelectedSizes((prev) => ({ ...prev, [plant.id]: option.code }))}
+                                    className={`flex flex-col items-center rounded-md border px-1 py-1 transition ${isSelected ? "border-[#1B3B2B] bg-[#1B3B2B] text-[#FAF9F5]" : "border-[#D0CBC0] bg-[#FAF8F2] text-[#2C4A34] hover:border-[#1B3B2B]/50"}`}
+                                  >
+                                    <span className="text-xs font-bold">{option.code}</span>
+                                    <span className={`text-[9px] ${isSelected ? "text-[#C9D6C7]" : "text-[#6A776C]"}`}>{option.height}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                          <p className="flex items-baseline justify-between">
+                            <span className="font-serif text-xl font-bold text-[#14291B]">₹{formatINR(retailUnitPrice(plant.price, retailSize))}</span>
+                            <span className="text-[10px] font-medium text-[#6A776C]">per plant</span>
+                          </p>
+                        </div>
+                      ) : (
+                        <dl className="grid grid-cols-4 overflow-hidden rounded-md border border-[#D4D0C4] bg-[#FAF8F2] text-center">
+                          {WHOLESALE_TIERS.map((tier, tierIndex) => (
+                            <div key={tier.label} className={`flex flex-col px-1 py-1.5 ${tierIndex > 0 ? "border-l border-[#E3DFD2]" : ""}`}>
+                              <dt className="text-[9px] font-semibold uppercase tracking-wide text-[#6A776C]">{tier.label}</dt>
+                              <dd className="text-xs font-bold text-[#14291B]">₹{formatINR(wholesaleTierPrice(plant.price, tier.multiplier))}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
                     </div>
                   </div>
 
                   {/* Actions Bar */}
                   <div className="p-3 pt-0 grid grid-cols-2 gap-2 mt-1">
                     <button
-                      onClick={() => toggleAddToInquiry(plant)}
+                      type="button"
+                      onClick={() => addToOrder(plant)}
                       className={`text-xs font-semibold py-2 px-2 rounded-lg border transition text-center ${
                         isInList
-                          ? 'bg-[#2C4A34] text-white border-[#2C4A34]'
+                          ? 'bg-[#1B3B2B] text-white border-[#1B3B2B]'
                           : 'bg-[#FAF8F2] text-[#2C4A34] border-[#D0CBC0] hover:bg-[#EFECE1]'
                       }`}
                     >
-                      {isInList ? "✓ In Draft Indent" : "Request Bulk Quote"}
+                      {isRetail
+                        ? (isInList ? `In Bag (${retailQuantity}) · +1` : copy.addLabel)
+                        : (isInList ? "✓ In Indent" : copy.addLabel)}
                     </button>
 
                     <button
-                      onClick={() => openSingleWhatsApp(plant.name, plant.price)}
+                      type="button"
+                      onClick={() => openSingleWhatsApp(plant.name)}
                       className="text-xs font-semibold py-2 px-2 rounded-lg bg-[#2F4A3A]/10 text-[#2F4A3A] hover:bg-[#2F4A3A] hover:text-white transition flex items-center justify-center gap-1.5"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
@@ -913,7 +1016,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                     <span>File attached: <strong>{uploadedFile.name}</strong></span>
                   </div>
                   <a
-                    href={`https://wa.me/918391837313?text=Hi%20Agro%20Bloomers,%20I%20have%20an%20indent%20sheet%20ready%20named%20"${encodeURIComponent(uploadedFile.name)}"%20for%20a%20bulk%20quote.`}
+                    href={whatsappLink(`Hi The Vanaspati Co., I have an indent sheet ready named "${uploadedFile.name}" for a bulk quote.`)}
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs bg-[#25D366] hover:bg-[#20ba59] text-white px-3 py-1.5 rounded font-bold transition flex items-center gap-1"
@@ -961,7 +1064,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
               </div>
             </div>
             <a
-              href="https://wa.me/918391837313?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates."
+              href={whatsappLink(MODE_COPY.wholesale.whatsappGreeting)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F2EFE9] px-6 py-4 text-sm font-bold text-[#1C3323] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5B8A9] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C3323]"
@@ -983,7 +1086,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
                 THE VANASPATI CO.
               </a>
               <p className="mt-3 text-[#8FA795] leading-relaxed">
-                Wholesale commercial nursery supplying verified high-yielding grafted mother fruit varieties across India.
+                Grafted fruit plants for home gardeners and commercial orchards alike: single plants couriered to your door, bulk stock dispatched by lorry across India.
               </p>
             </div>
 
@@ -1010,7 +1113,7 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
             <div>
               <h5 className="font-bold text-white uppercase tracking-wider mb-3">Order Desk</h5>
               <p className="text-[#8FA795]">Direct WhatsApp / Voice Support:</p>
-              <p className="text-white font-mono font-bold text-sm mt-1">+91 83918 37313</p>
+              <a href={`tel:${PHONE_TEL}`} className="mt-1 block font-mono text-sm font-bold text-white transition hover:text-[#C9D6C7]">{PHONE_DISPLAY}</a>
               <a href="mailto:thevanaspati@gmail.com" className="mt-2 block text-[#8FA795] transition hover:text-white">Email: thevanaspati@gmail.com</a>
               <p className="mt-1 text-[#8FA795]">Address: Habra, North 24 PGS, West Bengal, 743704</p>
               <p className="text-[#8FA795] mt-2">Mon - Sat: 8:00 AM – 7:30 PM</p>
@@ -1018,104 +1121,33 @@ export default function AgroBloomersApp({ fullCatalogue = false }: { fullCatalog
           </div>
 
           <div className="flex flex-col items-start justify-between gap-4 pt-8 text-[11px] text-[#728A77] sm:flex-row sm:items-center">
-            <p>© {new Date().getFullYear()} The Vanaspati Co. All Rights Reserved. Commercial Wholesale Plant Nursery.</p>
-            <p>Direct Farm Sourcing · No Retail Middlemen</p>
+            <p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> The Vanaspati Co. All Rights Reserved. Retail &amp; Wholesale Fruit Plant Nursery.</p>
+            <p>Home Gardens to Commercial Orchards · Direct from Habra Nursery</p>
           </div>
         </div>
       </footer>
 
-      {/* ---------------- FLOATING WHATSAPP BUTTON (BOTTOM-RIGHT) ---------------- */}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+      <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2">
         <a
-          href="https://wa.me/918391837313?text=Hi%20The%20Vanaspati%20Co.,%20I%20want%20to%20inquire%20about%20fruit%20plant%20bulk%20wholesale%20rates."
+          href={whatsappLink(copy.whatsappGreeting)}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-2.5 bg-[#2F4A3A] hover:bg-[#1F2D24] text-white px-4 py-3 rounded-full shadow-2xl transition duration-300 hover:scale-105 group font-medium"
-          aria-label="Direct WhatsApp Order Desk"
+          className="group flex items-center gap-2.5 rounded-full bg-[#1B3B2B] px-4 py-3 font-medium text-white shadow-2xl transition duration-300 hover:scale-105 hover:bg-[#14261A]"
+          aria-label={`WhatsApp ${copy.floatingLabel}`}
         >
-          <MessageCircle className="w-6 h-6 fill-current" />
-          <span className="text-sm font-bold tracking-wide">Wholesale Desk</span>
+          <MessageCircle className="h-6 w-6 fill-current" aria-hidden="true" />
+          <span className="text-sm font-bold tracking-wide">{copy.floatingLabel}</span>
         </a>
       </div>
 
-      {/* ---------------- SLIDE-OVER INQUIRY DRAWER ---------------- */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden bg-black/40 backdrop-blur-sm flex justify-end">
-          <div className="w-full max-w-md bg-[#F2EFE9] h-full shadow-2xl flex flex-col border-l border-[#D4D0C4] animate-in slide-in-from-right duration-200">
-            {/* Drawer Header */}
-            <div className="p-4 bg-[#213827] text-white flex items-center justify-between">
-              <div>
-                <h3 className="font-serif font-bold text-lg">Draft Wholesale Indent</h3>
-                <p className="text-xs text-emerald-200">{inquiryList.length} varieties selected</p>
-              </div>
-              <button
-                onClick={() => setIsDrawerOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/10 text-white transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Drawer Items List */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {inquiryList.length === 0 ? (
-                <div className="text-center py-12 text-gray-500">
-                  <FileSpreadsheet className="w-12 h-12 mx-auto text-gray-300 mb-2" />
-                  <p className="text-sm font-semibold">Your inquiry list is empty</p>
-                  <p className="text-xs text-gray-400 mt-1">Browse the 300+ catalogue varieties and click "+ Add to List" to build your order.</p>
-                </div>
-              ) : (
-                inquiryList.map((item) => (
-                  <div key={item.id} className="bg-white p-3.5 rounded-lg border border-[#DDD7C9] flex items-center justify-between shadow-sm">
-                    <div>
-                      <h4 className="text-sm font-bold text-[#1C3122]">{item.name}</h4>
-                      <p className="text-[11px] text-gray-500 font-mono italic">{item.botanical}</p>
-                      <span className={`mt-1 inline-flex w-fit rounded-sm px-2 py-1 text-[10px] font-bold ${item.stockStatus === "Limited Stock" ? "bg-[#F1E4BC] text-[#6B541C]" : item.stockStatus === "Special Order" ? "bg-[#E8E1D2] text-[#5B5140]" : "bg-[#DCE5D5] text-[#1F2D24]"}`}>
-                        {item.stockStatus || "In Stock"}
-                      </span>
-                      <label className="flex items-center gap-2 mt-2 text-[11px] font-semibold text-[#526355]">
-                        Quantity
-                        <input
-                          type="number"
-                          min="1"
-                          step="1"
-                          value={item.quantity || 1}
-                          onChange={(event) => updateInquiryQuantity(item.id, event.target.value)}
-                          className="w-20 rounded-md border border-[#CFC8B8] bg-[#FAF9F5] px-2 py-1 text-sm text-[#1C3122] outline-none focus:border-[#2C4A34] focus:ring-2 focus:ring-[#2C4A34]/20"
-                          aria-label={`Quantity for ${item.name}`}
-                        />
-                      </label>
-                    </div>
-                    <button
-                      onClick={() => toggleAddToInquiry(item)}
-                      className="text-gray-400 hover:text-red-600 p-1.5 transition self-start"
-                      title={`Remove ${item.name}`}
-                      aria-label={`Remove ${item.name}`}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-
-            {/* Drawer Footer */}
-            {inquiryList.length > 0 && (
-              <div className="p-4 bg-white border-t border-[#DCD6C7] space-y-3">
-                <div className="text-xs text-gray-600 bg-[#F4F1E8] p-2.5 rounded">
-                  💡 <strong>Bulk Note:</strong> Click below to transfer this exact {inquiryList.length}-item list to WhatsApp. We will reply with wholesale tiered pricing and lorry availability.
-                </div>
-                <button
-                  onClick={openBulkInquiryWhatsApp}
-                  className="w-full bg-[#2F4A3A] hover:bg-[#1F2D24] text-white py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-[#2F4A3A]/20"
-                >
-                  <MessageCircle className="w-5 h-5 fill-current" />
-                  <span>Send Indent via WhatsApp</span>
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
+        <OrderDrawer
+          mode={mode}
+          lines={lines}
+          onClose={() => setIsDrawerOpen(false)}
+          onQuantityChange={updateLineQuantity}
+          onRemove={removeLine}
+        />
       )}
     </div>
   );
